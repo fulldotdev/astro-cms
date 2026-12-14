@@ -3,6 +3,7 @@ type: docs
 title: "Host it yourself or work with Fulldev"
 description: "Choose who manages sign-in, repository access and deployment. The content stays in your project either way."
 label: Hosting and costs
+group: Resources
 order: 5
 ---
 

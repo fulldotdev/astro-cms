@@ -3,6 +3,7 @@ type: docs
 title: "Troubleshoot a draft that did not save"
 description: "Find the cause of a missing field, a rejected save or a preview that shows an earlier version."
 label: Troubleshooting
+group: Resources
 order: 6
 ---
 

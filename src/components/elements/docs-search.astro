@@ -1,0 +1,179 @@
+---
+// The docs search of ui.full.dev (fulldotdev/ui src/components/docs-search.astro):
+// the guides and their sections from the header. The trigger shows its label
+// from md up and only the icon below.
+import SearchIcon from "@lucide/astro/icons/search"
+
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from "@/components/ui/command"
+import { DialogTrigger } from "@/components/ui/dialog"
+import { Kbd } from "@/components/ui/kbd"
+
+type Props = {
+  label: string
+  empty: string
+  groups: {
+    label: string
+    items: { label: string; href: string; keywords: string }[]
+  }[]
+}
+
+const { label, empty, groups } = Astro.props
+// The items of each group, rendered by the script below. A guide shows its
+// path; its sections show none.
+const data = JSON.stringify(
+  groups.map((group) => [
+    group.label,
+    group.items.map((item) => [
+      item.label,
+      item.href,
+      item.keywords,
+      item.href.includes("#") ? "" : item.href,
+    ]),
+  ])
+).replace(/</g, "\\u003c")
+/* eslint-disable astro/jsx-a11y/no-autofocus -- Focus moves into the search dialog when it opens. */
+---
+
+<CommandDialog
+  data-search-dialog
+  title={label}
+  description={label}
+  contentClass="top-3 sm:top-1/3"
+>
+  <DialogTrigger
+    slot="trigger"
+    variant="secondary"
+    size="sm"
+    class="size-9 justify-center font-normal text-foreground/60 shadow-none max-md:bg-transparent max-md:text-foreground md:h-8 md:w-64 md:justify-start [&_svg]:max-md:size-5"
+    aria-keyshortcuts="Meta+K Control+K"
+  >
+    <SearchIcon data-icon="inline-start" />
+    <span class="truncate max-md:sr-only">{label}</span>
+    <Kbd
+      class="ml-auto hidden text-foreground/60 md:inline-flex"
+      aria-hidden="true"
+      data-search-shortcut
+    >
+      ⌘K
+    </Kbd>
+  </DialogTrigger>
+  <Command class="[&_[data-slot=command-item][data-selected]]:bg-accent [&_[data-slot=command-item][data-selected]]:text-accent-foreground">
+    <CommandInput
+      autofocus
+      aria-label={label}
+      placeholder={label}
+      class="max-md:text-base"
+    />
+    <CommandList class="max-h-[min(24rem,50svh)]">
+      <CommandEmpty>{empty}</CommandEmpty>
+      {groups.map((group) => (
+        <CommandGroup heading={group.label} data-search-group />
+      ))}
+    </CommandList>
+  </Command>
+</CommandDialog>
+
+<template data-search-item>
+  <CommandItem href="/">
+    {label}
+    <CommandShortcut class="hidden sm:inline">/</CommandShortcut>
+  </CommandItem>
+</template>
+<script is:inline type="application/json" data-search-items set:html={data} />
+<script is:inline>
+  // The page holds the items as data and renders them from one template
+  // while it loads, before the command starts, instead of carrying the markup
+  // of every item.
+  ;(() => {
+    const template = document.querySelector("template[data-search-item]")
+    const data = JSON.parse(
+      document.querySelector("[data-search-items]").textContent
+    )
+    const groups = document.querySelectorAll(
+      "[data-search-dialog] [data-search-group]"
+    )
+    groups.forEach((group, index) => {
+      const [heading, items] = data[index]
+      for (const [label, href, keywords, path] of items) {
+        const item = template.content.firstElementChild.cloneNode(true)
+        item.setAttribute("href", href)
+        item.dataset.value = `${label} ${heading}`
+        item.dataset.label = label
+        item.dataset.keywords = keywords
+        item.firstChild.replaceWith(label)
+        const shortcut = item.querySelector("[data-slot=command-shortcut]")
+        if (path) shortcut.textContent = path
+        else shortcut.remove()
+        group.append(item)
+      }
+    })
+  })()
+</script>
+
+<script>
+  // iOS opens the keyboard only for focus within the tap, and the search
+  // input appears after it: hold the keyboard with a temporary input until
+  // the dialog moves focus to the search input.
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return
+    if (!matchMedia("(pointer: coarse)").matches) return
+    if (
+      !event.target.closest("[data-search-dialog] [data-slot=dialog-trigger]")
+    )
+      return
+    const holder = document.createElement("input")
+    holder.setAttribute("aria-hidden", "true")
+    holder.tabIndex = -1
+    holder.style.cssText =
+      "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px"
+    document.body.append(holder)
+    holder.focus()
+    const release = () => holder.remove()
+    holder.addEventListener("blur", release, { once: true })
+    setTimeout(release, 1000)
+  })
+
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(
+    navigator.platform || navigator.userAgent
+  )
+  document
+    .querySelectorAll<HTMLElement>("[data-search-shortcut]")
+    .forEach((shortcut) => (shortcut.textContent = isMac ? "⌘K" : "Ctrl K"))
+  document.addEventListener("keydown", (event) => {
+    if (event.key.toLowerCase() !== "k" || event.shiftKey || event.altKey)
+      return
+    const dialog = document.querySelector("[data-search-dialog]")
+    const isShortcut = isMac
+      ? event.metaKey && !event.ctrlKey
+      : event.ctrlKey && !event.metaKey
+    if (!dialog || dialog.hasAttribute("data-open") || !isShortcut) return
+    event.preventDefault()
+    dialog.dispatchEvent(
+      new CustomEvent("dialog:set", { detail: { open: true } })
+    )
+  })
+
+  // The dialog moves results into a portal outside its trigger. A jump on
+  // this page leaves the dialog mounted, so close it explicitly.
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return
+    const link = event.target.closest<HTMLAnchorElement>(
+      "[data-search-group] a[data-slot=command-item]"
+    )
+    if (!link || link.pathname !== location.pathname) return
+    document
+      .querySelector("[data-search-dialog]")
+      ?.dispatchEvent(
+        new CustomEvent("dialog:set", { detail: { open: false } })
+      )
+  })
+</script>

@@ -3,6 +3,7 @@ type: docs
 title: "Review a change and undo it"
 description: "Check the real page before merging. Recover an earlier version through the same review process."
 label: Publish and undo
+group: Publishing
 order: 4
 ---
 

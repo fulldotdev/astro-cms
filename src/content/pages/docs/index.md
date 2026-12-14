@@ -3,12 +3,15 @@ type: docs
 title: "Add the editor to an Astro site"
 description: "Make two fields editable on a preview page. Try a local change before connecting the site to GitHub."
 label: Get started
+group: Setup
 order: 1
 ---
 
 ## Start with a collection
 
-This preview uses a local package. From the Fulldev CMS repository, run `vp install --frozen-lockfile` and `vp exec tsc -p editor`. In your Astro project, install the built folder with `npm install ../astro-cms/editor`, adjusting the path to your checkout. The package is not yet on npm.
+This preview uses a local package. You need access to the private Fulldev CMS repository, Node 24 and [Vite+](https://viteplus.dev/) for the `vp` command.
+
+From the Fulldev CMS repository, run `vp install --frozen-lockfile` and `vp exec tsc -p editor`. In your Astro project, install the built folder with `npm install ../astro-cms/editor`, adjusting the path to your checkout. The package is not yet on npm.
 
 Save this entry as `src/content/shops/workshop.json`.
 

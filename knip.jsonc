@@ -19,6 +19,5 @@
     "@astrojs/compiler-rs",
     // Read from node_modules by the Icon component.
     "lucide-static",
-    "simple-icons",
   ],
 }

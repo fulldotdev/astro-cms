@@ -3,6 +3,7 @@ type: docs
 title: "Save a draft branch on GitHub"
 description: "Connect an authenticated server route. A save creates a commit on a new branch and returns a comparison link."
 label: GitHub drafts
+group: Publishing
 order: 3
 ---
 

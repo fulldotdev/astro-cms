@@ -1,0 +1,78 @@
+---
+import { getEntry } from "astro:content"
+import ArrowRight from "@lucide/astro/icons/arrow-right"
+
+import type { HomeSchema } from "@/schemas/pages/home"
+import { getDocs } from "@/lib/docs"
+import Base from "@/layouts/base.astro"
+import { Button } from "@/components/ui/button"
+import { Heading } from "@/components/ui/heading"
+import { Section, SectionContainer } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
+import { Typography } from "@/components/ui/typography"
+import Demo from "@/components/elements/demo.astro"
+
+interface Props {
+  page: HomeSchema
+}
+const { page } = Astro.props
+const shop = await getEntry("shops", "workshop")
+if (!shop?.filePath) throw new Error("Missing workshop entry")
+const docs = await getDocs()
+---
+
+<Base page={page}>
+  <div class="flex flex-col pb-8">
+    <SectionContainer class="flex max-w-6xl flex-col items-center pt-16 pb-8 text-center lg:px-6 lg:pt-24">
+      <Heading as="h1" size="xl" class="max-w-4xl">
+        {page.title}
+      </Heading>
+      <Text variant="lead" class="mt-6 max-w-2xl">
+        {page.description}
+      </Text>
+      <div class="mt-8 flex flex-wrap justify-center gap-2">
+        {page.buttons.map((button, index) => (
+          <Button
+            as="a"
+            href={button.href}
+            size="lg"
+            variant={index === 0 ? "default" : "outline"}
+          >
+            {button.label}
+          </Button>
+        ))}
+      </div>
+      <div class="mt-14 w-full">
+        <Demo {...shop.data} file={shop.filePath} />
+      </div>
+    </SectionContainer>
+    <Section>
+      <SectionContainer class="flex max-w-6xl flex-col gap-10 lg:px-6">
+        <Typography class="max-w-2xl">
+          <slot />
+        </Typography>
+        <ul class="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {docs.map((doc) => (
+            <li class="bg-background">
+              <a
+                href={doc.href}
+                class="group flex h-full flex-col gap-1.5 p-5 transition-colors hover:bg-muted/50"
+              >
+                <span class="text-xs font-medium text-muted-foreground">
+                  {doc.group}
+                </span>
+                <span class="flex items-center justify-between gap-3 font-medium">
+                  {doc.label}
+                  <ArrowRight class="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                </span>
+                <span class="text-sm leading-6 text-pretty text-muted-foreground">
+                  {doc.description}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </SectionContainer>
+    </Section>
+  </div>
+</Base>

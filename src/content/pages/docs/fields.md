@@ -3,6 +3,7 @@ type: docs
 title: "Choose editable fields and images"
 description: "Keep the layout in your components. Select the text and image choices that belong to an editor."
 label: Fields and images
+group: Setup
 order: 2
 ---
 

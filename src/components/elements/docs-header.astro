@@ -1,0 +1,125 @@
+---
+// The docs header of ui.full.dev (fulldotdev/ui src/components/docs-header.astro)
+// with the blue Fulldev CMS logo, without its GitHub stars. Below lg the
+// navigation moves into a drawer from the bottom, with the slot "menu".
+import type { ImageMetadata } from "astro"
+import SquarePen from "@lucide/astro/icons/square-pen"
+
+import { Button } from "@/components/ui/button"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
+import { Icon } from "@/components/ui/icon"
+import { Logo, LogoImage } from "@/components/ui/logo"
+import { Separator } from "@/components/ui/separator"
+import { ThemeToggle } from "@/components/ui/theme-toggle"
+
+type Props = {
+  logo: { label: string; href: string; src?: ImageMetadata }
+  navigation: { label: string; href: string }[]
+  button?: { label: string; href: string }
+  labels: {
+    navigation: string
+    menu: string
+    menuTitle: string
+    menuDescription: string
+    theme: string
+  }
+}
+
+const { logo, navigation, button, labels } = Astro.props
+const currentPath = Astro.url.pathname
+const isCurrent = (href: string) => href === currentPath
+---
+
+<header class="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-2xl backdrop-saturate-150">
+  <div class="flex h-14 items-center gap-2 px-4 lg:h-16 lg:px-6">
+    <Logo href={logo.href} aria-label={logo.label} class="mr-3 gap-2">
+      {logo.src && <LogoImage src={logo.src} alt="" class="size-7" />}
+      <span class="docs-wordmark">{logo.label}</span>
+    </Logo>
+    <nav aria-label={labels.navigation} class="hidden items-center lg:flex">
+      {navigation.map((item) => (
+        <Button as="a" href={item.href} variant="ghost" size="sm">
+          {item.label}
+        </Button>
+      ))}
+    </nav>
+    <div class="ml-auto flex items-center gap-1 sm:gap-2">
+      <slot name="search" />
+      <Separator orientation="vertical" class="my-auto hidden h-4 sm:block" />
+      <ThemeToggle aria-label={labels.theme} size="icon" class="lg:size-8" />
+      {button && (
+        <>
+          <Separator
+            orientation="vertical"
+            class="my-auto hidden h-4 lg:block"
+          />
+          <Button
+            as="a"
+            href={button.href}
+            size="sm"
+            variant="secondary"
+            class="hidden lg:inline-flex"
+          >
+            <SquarePen data-icon="inline-start" />
+            {button.label}
+          </Button>
+        </>
+      )}
+      <Drawer class="lg:hidden" data-docs-menu>
+        <DrawerTrigger
+          variant="ghost"
+          size="icon"
+          class="-mr-1.5"
+          aria-label={labels.menu}
+        >
+          <Icon name="menu" class="size-5.5" />
+        </DrawerTrigger>
+        <DrawerContent showSwipeHandle data-docs-menu-content>
+          <DrawerHeader class="sr-only">
+            <DrawerTitle>{labels.menuTitle}</DrawerTitle>
+            <DrawerDescription>{labels.menuDescription}</DrawerDescription>
+          </DrawerHeader>
+          <div class="flex flex-col gap-8 px-6 pt-4 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+            <nav aria-label={labels.menuTitle} class="flex flex-col gap-1">
+              {[...navigation, ...(button ? [button] : [])].map((item) => (
+                <a
+                  data-slot="drawer-close"
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                  class="-mx-2 rounded-md px-2 py-2 text-xl font-medium text-foreground aria-[current=page]:text-primary"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <slot name="menu" />
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </div>
+  </div>
+</header>
+
+<script>
+  // The menu opens at the current page in the docs navigation.
+  document.addEventListener("drawer:change", (event) => {
+    const drawer = event.target
+    if (!(drawer instanceof Element) || !drawer.matches("[data-docs-menu]"))
+      return
+    if (!(event as CustomEvent<{ open: boolean }>).detail.open) return
+    requestAnimationFrame(() =>
+      document
+        .querySelector(
+          "[data-docs-menu-content] a[data-slot=button][aria-current=page]"
+        )
+        ?.scrollIntoView({ block: "center" })
+    )
+  })
+</script>

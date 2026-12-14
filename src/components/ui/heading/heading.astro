@@ -1,0 +1,40 @@
+---
+import type { HTMLTag, Polymorphic } from "astro/types"
+
+import { cn } from "@/lib/utils"
+
+const styles = {
+  sm: "text-[length:var(--heading-sm,var(--text-2xl))] leading-[1.2] sm:text-[length:var(--heading-sm,var(--text-3xl))]",
+  default:
+    "text-[length:var(--heading-default,var(--text-3xl))] leading-[1.2] sm:text-[length:var(--heading-default,var(--text-4xl))] sm:leading-[1.11111]",
+  lg: "text-[length:var(--heading-lg,var(--text-4xl))] leading-[1.1] sm:text-[length:var(--heading-lg,var(--text-5xl))]",
+  xl: "text-[length:var(--heading-xl,var(--text-4xl))] leading-[1.1] sm:text-[length:var(--heading-xl,var(--text-5xl))] lg:text-[length:var(--heading-xl,var(--text-6xl))]",
+}
+
+export type HeadingSize = keyof typeof styles
+
+type Props<Tag extends HTMLTag = "h2"> = Polymorphic<{
+  as: Tag
+  size?: HeadingSize
+}>
+
+const {
+  as: Tag = "h2",
+  size = "default",
+  class: className,
+  ...props
+} = Astro.props
+---
+
+<Tag
+  data-slot="heading"
+  data-size={size}
+  class={cn(
+    "font-heading font-semibold tracking-tight text-balance wrap-anywhere text-foreground",
+    styles[size],
+    className
+  )}
+  {...props}
+>
+  <slot />
+</Tag>

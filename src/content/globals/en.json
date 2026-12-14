@@ -5,11 +5,16 @@
   "labels": {
     "skipToContent": "Skip to content",
     "navigation": "Main navigation",
+    "documentation": "Documentation",
+    "theme": "Toggle theme",
+    "search": {
+      "label": "Search documentation...",
+      "empty": "No results found."
+    },
     "menu": {
       "label": "Open menu",
       "title": "Menu",
-      "description": "Site navigation and actions.",
-      "closeLabel": "Close menu"
+      "description": "Site navigation and actions."
     }
   },
   "logo": {
@@ -42,6 +47,15 @@
         "href": "/#editor"
       }
     ]
+  },
+  "docs": {
+    "callout": {
+      "description": "For a client team that wants to edit a site without maintaining a GitHub integration, Fulldev can set up access, editing fields and publication checks.",
+      "button": {
+        "label": "See the managed CMS",
+        "href": "https://full.dev/en/apps/cms/"
+      }
+    }
   },
   "footer": {
     "description": "Edit Astro content where it appears. Keep your work in Git.",

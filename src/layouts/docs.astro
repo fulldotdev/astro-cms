@@ -1,173 +1,72 @@
 ---
-import { getEntry } from "astro:content"
-import ArrowRight from "@lucide/astro/icons/arrow-right"
-import FileText from "@lucide/astro/icons/file-text"
-import Search from "@lucide/astro/icons/search"
+import type { MarkdownHeading } from "astro"
 
 import type { DocsSchema } from "@/schemas/pages/docs"
-import { getIndexedPages, getPageHref } from "@/lib/content"
+import { getGlobal, getMarkdownHref } from "@/lib/content"
+import { getDocs } from "@/lib/docs"
 import Base from "@/layouts/base.astro"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { SectionContainer } from "@/components/ui/section"
-import { Typography } from "@/components/ui/typography"
-import Demo from "@/components/elements/demo.astro"
+import Doc1 from "@/components/blocks/doc-1.astro"
 
 interface Props {
   page: DocsSchema
+  body: string
+  headings: MarkdownHeading[]
 }
-const { page } = Astro.props
-const home = Astro.url.pathname === "/"
-const shop = home ? await getEntry("shops", "workshop") : undefined
-if (home && !shop) throw new Error("Missing workshop entry")
-const docs = (await getIndexedPages())
-  .flatMap((entry) =>
-    entry.data.type === "docs" && entry.id !== "index"
-      ? [{ ...entry.data, href: getPageHref(entry), body: entry.body ?? "" }]
-      : []
-  )
-  .sort((a, b) => a.order - b.order)
-const next = docs.find((doc) => doc.order > page.order)
+const { page, body, headings } = Astro.props
+const global = await getGlobal(Astro.currentLocale)
 const path = Astro.url.pathname
+const markdownUrl = getMarkdownHref(path)
+// An assistant needs the URL of the guide being reviewed, even before launch.
+const preview =
+  process.env.CONTEXT === "deploy-preview" ||
+  process.env.CONTEXT === "branch-deploy"
+const guideUrl = new URL(
+  markdownUrl,
+  (preview && process.env.DEPLOY_PRIME_URL) || Astro.site
+).href
+
+// Pagination follows the reading order of the navigation.
+const docs = await getDocs()
+const index = docs.findIndex((doc) => doc.href === path)
+const toLink = (offset: number) => {
+  const doc = index < 0 ? undefined : docs[index + offset]
+  return doc && { href: doc.href, title: doc.label }
+}
 ---
 
-<Base page={page}>
-  <SectionContainer class="py-10 sm:py-14">
-    {home ? (
-      <>
-        <div class="grid min-w-0 items-center gap-10 lg:grid-cols-9 xl:gap-16">
-          <div class="flex flex-col items-start gap-6 lg:col-span-4">
-            <h1 class="text-5xl leading-tight font-semibold tracking-tight text-balance xl:text-6xl">
-              {page.title}
-            </h1>
-            <p class="max-w-lg text-lg leading-8 text-pretty text-muted-foreground">
-              {page.description}
-            </p>
-            <div class="flex flex-wrap gap-3">
-              <Button as="a" href="/docs/" size="lg">
-                Get started <ArrowRight />
-              </Button>
-              <Button as="a" href="/docs/hosting/" size="lg" variant="outline">
-                Compare hosting
-              </Button>
-            </div>
-          </div>
-          {shop && (
-            <div class="min-w-0 lg:col-span-5">
-              <Demo {...shop.data} />
-            </div>
-          )}
-        </div>
-        <section class="mt-14 border-t pt-10">
-          <Typography class="max-w-3xl">
-            <slot />
-          </Typography>
-          <div class="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-            {docs.map((doc) => (
-              <a
-                href={doc.href}
-                class="group flex flex-col gap-2 border-t py-4"
-              >
-                <span class="flex items-center justify-between gap-3 font-medium group-hover:underline">
-                  {doc.label}
-                  <ArrowRight class="size-4" />
-                </span>
-                <span class="text-sm leading-6 text-muted-foreground">
-                  {doc.description}
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-      </>
-    ) : (
-      <div class="grid min-w-0 items-start gap-8 lg:flex lg:gap-16">
-        <aside class="flex flex-col gap-4 lg:sticky lg:top-24 lg:w-60 lg:shrink-0">
-          <div class="relative">
-            <Search
-              aria-hidden="true"
-              class="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
-            />
-            <Input
-              type="search"
-              aria-label="Search documentation"
-              id="search-docs"
-              class="pl-9"
-              placeholder="Search docs"
-            />
-          </div>
-          <nav
-            aria-label="Documentation"
-            class="flex flex-wrap gap-1 lg:flex-col"
-          >
-            {docs.map((doc) => (
-              <Button
-                as="a"
-                variant={doc.href === path ? "secondary" : "ghost"}
-                href={doc.href}
-                aria-current={doc.href === path ? "page" : undefined}
-                class="justify-start"
-                size="sm"
-                data-doc-term={(
-                  doc.title +
-                  " " +
-                  doc.label +
-                  " " +
-                  doc.description +
-                  " " +
-                  doc.body
-                ).toLowerCase()}
-              >
-                {doc.label}
-              </Button>
-            ))}
-          </nav>
-          <p id="no-results" role="status" hidden>
-            No matching guides.
-          </p>
-        </aside>
-        <article class="max-w-3xl min-w-0">
-          <div class="mb-4 flex items-center justify-between gap-2 text-sm text-muted-foreground">
-            <a href="/docs/" class="hover:underline">
-              Documentation
-            </a>
-            <Button
-              as="a"
-              size="sm"
-              variant="outline"
-              href={path.slice(0, -1) + ".md"}
-            >
-              <FileText />
-              Markdown
-            </Button>
-          </div>
-          <Typography>
-            <h1>{page.title}</h1>
-            <p>{page.description}</p>
-            <slot />
-          </Typography>
-          {next && (
-            <div class="mt-10 flex justify-end border-t pt-6">
-              <Button as="a" href={next.href} variant="outline">
-                {next.label} <ArrowRight />
-              </Button>
-            </div>
-          )}
-        </article>
-      </div>
-    )}
-  </SectionContainer>
+<Base page={page} docs>
+  <Doc1
+    class="max-w-none px-0 md:pr-6 xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-x-0 [&_article+nav>a]:shrink [&_article+nav>a>span]:wrap-anywhere [&_article+nav>a>span]:whitespace-normal xl:[&>div:last-child]:top-20"
+    title={page.title}
+    description={page.description}
+    copyButton={{
+      id: "docs-copy-page",
+      source: `# ${page.title}\n\n${page.description}\n\n${body.trim()}\n`,
+    }}
+    markdownUrl={markdownUrl}
+    tocItems={headings
+      .filter(({ depth }) => depth === 2 || depth === 3)
+      .map((heading) => ({
+        depth: heading.depth,
+        href: `#${heading.slug}`,
+        label: heading.text,
+      }))}
+    callout={global.docs?.callout}
+    previousPage={toLink(-1)}
+    nextPage={toLink(1)}
+    labels={{
+      copyMarkdown: "Copy Markdown",
+      openIn: "Open in",
+      openInMarkdown: "Open in Markdown",
+      openInChatGPT: "Open in ChatGPT",
+      openInClaude: "Open in Claude",
+      openInCursor: "Open in Cursor",
+      assistantPrompt: `Read ${guideUrl}, I want to ask questions about it.`,
+      copyCode: "Copy code",
+      pagination: "Guide pagination",
+      toc: "On This Page",
+    }}
+  >
+    <slot />
+  </Doc1>
 </Base>
-<script>
-  const search = document.querySelector<HTMLInputElement>("#search-docs")
-  const results = document.querySelectorAll<HTMLElement>("[data-doc-term]")
-  search?.addEventListener("input", () => {
-    const words = search.value.toLowerCase().trim().split(/\s+/)
-    let found = false
-    for (const link of results) {
-      link.hidden = !words.every((word) => link.dataset.docTerm?.includes(word))
-      if (!link.hidden) found = true
-    }
-    document.querySelector<HTMLElement>("#no-results")!.hidden = found
-  })
-</script>

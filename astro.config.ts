@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite"
 import favicons from "astro-favicons"
 
 import checkBuild from "./src/integrations/check-build"
+import { inheritCodeColors } from "./src/lib/code"
 
 export default defineConfig({
   // The production URL. Canonical links, the sitemap, robots.txt and the
@@ -27,17 +28,44 @@ export default defineConfig({
     // so the list ends there; the browser picks one through srcset and sizes.
     breakpoints: [640, 828, 1080, 1280, 1920, 2560, 3840],
   },
+  // Code in the docs follows the light and dark theme, as on ui.full.dev.
+  markdown: {
+    shikiConfig: {
+      themes: {
+        light: "github-light-high-contrast",
+        dark: "github-dark-default",
+      },
+      transformers: [inheritCodeColors],
+    },
+  },
   // display: optional keeps text from moving when a font arrives late: the
   // browser then keeps the fallback for that page. Astro sizes the fallback
   // to the font only from Arial, which Linux and Android lack, so with swap
   // the text would move there.
   fonts: [
+    // Geist 1.7.2 with the stylistic sets of the full.dev websites and
+    // ui.full.dev: ss02 single-storey a, ss03 straight l, ss06 alternate G,
+    // ss08 round dots and punctuation.
     {
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
       name: "Geist",
       cssVariable: "--font-sans",
-      weights: ["300 700"],
+      featureSettings: '"ss02" 1, "ss03" 1, "ss06" 1, "ss08" 1',
       display: "optional",
+      options: {
+        variants: [
+          {
+            src: ["./src/assets/fonts/geist-variable.woff2"],
+            weight: "100 900",
+            style: "normal",
+          },
+          {
+            src: ["./src/assets/fonts/geist-italic-variable.woff2"],
+            weight: "100 900",
+            style: "italic",
+          },
+        ],
+      },
     },
     {
       provider: fontProviders.fontsource(),

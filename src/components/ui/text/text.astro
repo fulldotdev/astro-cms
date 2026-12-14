@@ -1,0 +1,33 @@
+---
+import type { HTMLTag, Polymorphic } from "astro/types"
+
+import { cn } from "@/lib/utils"
+
+const styles = {
+  default: "text-base leading-relaxed",
+  lead: "text-lg leading-relaxed text-balance text-muted-foreground",
+  small: "text-sm leading-normal",
+  muted: "text-sm leading-normal text-muted-foreground",
+}
+
+type Props<Tag extends HTMLTag = "p"> = Polymorphic<{
+  as: Tag
+  variant?: keyof typeof styles
+}>
+
+const {
+  as: Tag = "p",
+  variant = "default",
+  class: className,
+  ...props
+} = Astro.props
+---
+
+<Tag
+  data-slot="text"
+  data-variant={variant}
+  class={cn("wrap-anywhere", styles[variant], className)}
+  {...props}
+>
+  <slot />
+</Tag>

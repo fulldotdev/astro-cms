@@ -7,13 +7,13 @@ import {
   defaultLocale,
   getCanonical,
   getGlobal,
-  getIndexedPages,
   getLocaleHref,
   getMarkdownHref,
   getPageHref,
   getTranslations,
   locales,
 } from "@/lib/content"
+import { getDocs, getSearchItems, groupDocs } from "@/lib/docs"
 import { ogImage } from "@/lib/og"
 import {
   getWebPageId,
@@ -22,23 +22,30 @@ import {
   websiteId,
 } from "@/lib/structured-data"
 import Footer1 from "@/components/blocks/footer-1.astro"
-import Header4 from "@/components/blocks/header-4.astro"
 import {
   Layout,
   LayoutBody,
   LayoutHead,
   LayoutMain,
 } from "@/components/ui/layout"
+import { ThemeProvider } from "@/components/ui/theme-toggle"
+import DocsHeader from "@/components/elements/docs-header.astro"
+import DocsNav from "@/components/elements/docs-nav.astro"
+import DocsSearch from "@/components/elements/docs-search.astro"
 import Posthog from "@/components/elements/posthog.astro"
+import wordmarkFont from "@/assets/fonts/fulldev-wordmark.woff2?url"
 
 type Props = {
   page: BaseSchema
   // The page's own WebPage type and properties in the structured data, such
   // as a FAQPage with its questions.
   webPage?: WebPage
+  // A guide: the docs navigation beside it and in the menu, and no footer,
+  // as on ui.full.dev.
+  docs?: boolean
 }
 
-const { page, webPage } = Astro.props
+const { page, webPage, docs = false } = Astro.props
 const locale = Astro.currentLocale ?? defaultLocale
 const global = await getGlobal(locale)
 
@@ -69,24 +76,13 @@ const languages = await Promise.all(
       href: translations.get(other) ?? getLocaleHref(other),
     }))
 )
-// Menu links show the meta description of the page they link to.
-const descriptions = new Map(
-  (await getIndexedPages()).map((other) => [
-    getPageHref(other),
-    other.data.description,
-  ])
-)
-const toLink = (link: { label: string; href: string; icon?: string }) => ({
-  ...link,
-  description: descriptions.get(link.href),
-  active: link.href === Astro.url.pathname,
-})
+// The guides for the docs navigation and search.
+const guides = await getDocs()
+const docsNavigation = groupDocs(guides)
+const searchGroups = await getSearchItems(guides)
 const navigation = [
-  ...global.header.navigation.map((item) => ({
-    ...toLink(item),
-    links: item.links?.map(toLink),
-  })),
-  ...languages.map(toLink),
+  ...global.header.navigation,
+  ...languages.map(({ label, href }) => ({ label, href })),
 ]
 const alternates = translations.size > 1 ? [...translations] : []
 const defaultHref = alternates.length && translations.get(defaultLocale)
@@ -152,6 +148,14 @@ const jsonLd: Graph = {
          above the fold and load on demand. */}
     <Font cssVariable="--font-sans" preload={[{ style: "normal" }]} />
     <Font cssVariable="--font-mono" />
+    <link
+      rel="preload"
+      href={wordmarkFont}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <ThemeProvider />
     <link rel="sitemap" href="/sitemap.xml" />
     {markdown && (
       <>
@@ -173,22 +177,70 @@ const jsonLd: Graph = {
     >
       {global.labels.skipToContent}
     </a>
-    <Header4
+    <DocsHeader
       logo={global.logo}
-      {...global.header}
       navigation={navigation}
-      navigationLabel={global.labels.navigation}
-      menu={global.labels.menu}
-    />
-    <LayoutMain id="main">
-      <slot />
-    </LayoutMain>
-    <Footer1
-      brandName={global.name}
-      brandHref={global.logo.href}
-      {...global.footer}
-      socials={global.footer.socials ?? []}
-      copyright={`© ${new Date().getFullYear()} ${global.footer.copyright}`}
-    />
+      button={global.header.buttons[0]}
+      labels={{
+        navigation: global.labels.navigation,
+        menu: global.labels.menu.label,
+        menuTitle: global.labels.menu.title,
+        menuDescription: global.labels.menu.description,
+        theme: global.labels.theme,
+      }}
+    >
+      <DocsSearch
+        slot="search"
+        label={global.labels.search.label}
+        empty={global.labels.search.empty}
+        groups={searchGroups}
+      />
+      {docs && <div slot="menu" data-docs-menu-sidebar />}
+    </DocsHeader>
+    {docs ? (
+      <div class="flex flex-1 flex-col px-4 lg:px-6">
+        <div class="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+          <aside class="sticky top-20 -ml-2 hidden h-[calc(100svh-6rem)] [scrollbar-width:none] overflow-y-auto pl-2 lg:block">
+            <div class="flex w-56 flex-col gap-6 pb-8" data-docs-sidebar>
+              <DocsNav
+                currentPath={Astro.url.pathname}
+                navigation={docsNavigation}
+                label={global.labels.documentation}
+              />
+            </div>
+          </aside>
+          <LayoutMain id="main" class="min-w-0">
+            <slot />
+          </LayoutMain>
+        </div>
+      </div>
+    ) : (
+      <>
+        <LayoutMain id="main">
+          <slot />
+        </LayoutMain>
+        <Footer1
+          brandName={global.name}
+          brandHref={global.logo.href}
+          {...global.footer}
+          socials={global.footer.socials ?? []}
+          copyright={`© ${new Date().getFullYear()} ${global.footer.copyright}`}
+        />
+      </>
+    )}
   </LayoutBody>
 </Layout>
+
+<script>
+  // The page holds the docs navigation once, as on ui.full.dev: in the
+  // sidebar from lg up, in the menu drawer below.
+  const sidebar = document.querySelector("[data-docs-sidebar]")
+  const menu = document.querySelector("[data-docs-menu-sidebar]")
+  const wide = matchMedia("(min-width: 64rem)")
+  const placeSidebar = () => {
+    const [from, to] = wide.matches ? [menu, sidebar] : [sidebar, menu]
+    if (from && to) to.append(...from.childNodes)
+  }
+  placeSidebar()
+  wide.addEventListener("change", placeSidebar)
+</script>
