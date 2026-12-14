@@ -1,7 +1,7 @@
 ---
 type: docs
-title: "Use the fields in your Astro schema"
-description: "See how an entry becomes editable, how to set text limits and how to offer a choice of images."
+title: "Astro Content Collections schemas and editable fields"
+description: "Use Zod to set text limits, protect read-only fields and offer image choices. See which Markdown and JSON values you can edit on an Astro page."
 label: Fields and images
 group: Setup
 order: 2
@@ -13,7 +13,7 @@ On a local `?edit` page, Fulldev CMS follows entries from `getEntry`, `getCollec
 
 Use the built-in `glob()` loader with one Markdown or JSON file per entry under `src/content/` or `content/`. Define the schema in your site's content config. On save, the editor checks the original value and runs the proposed entry through the schema, including custom validation.
 
-## Text and nested fields
+## Edit Markdown frontmatter and nested JSON fields
 
 Render an existing single-line string as the only text inside an element. It can come from an object or an item in an array.
 

@@ -1,7 +1,7 @@
 ---
 type: docs
-title: "Troubleshoot an edit"
-description: "Check the local editor, collection schema and GitHub connection when a change does not appear."
+title: "Troubleshoot inline editing in Fulldev CMS"
+description: "Find out why a field is missing from an Astro page, a local change fails validation or the GitHub draft conflicts with your checkout."
 label: Troubleshooting
 group: Resources
 order: 6

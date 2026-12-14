@@ -1,7 +1,7 @@
 ---
 type: docs
-title: "Review a change and undo it"
-description: "Check the real page before merging. Recover an earlier version through the same review process."
+title: "Publish or undo an Astro content change"
+description: "Review an Astro Content Collection edit in a pull request, check the deploy preview and revert a change if you need to restore the previous version."
 label: Publish and undo
 group: Publishing
 order: 4

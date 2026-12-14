@@ -1,21 +1,24 @@
 ---
 type: home
-title: "Edit Astro Content Collections on the page"
-description: "Fulldev CMS is an Astro integration that reads your Content Collections and their schemas. Open a page with ?edit and change its entry where it appears."
+title: "An Astro CMS for inline editing"
+description: "Click a heading to edit it on the page. Fulldev CMS reads your Astro Content Collections schema and saves changes to Markdown or JSON in your local repo."
 buttons:
   - label: Get started
     href: /docs/
   - label: Compare hosting
     href: /docs/hosting/
 seo:
-  title: Inline editing for Astro Content Collections | Fulldev CMS
+  title: Astro CMS for inline editing | Fulldev
+  description: "Edit Astro Content Collections directly on the page. Try the visual editor, use your existing schema and save locally or to a GitHub branch."
 ---
 
-## Your schema sets the fields
+## Try the visual editor
 
-The workshop comes from the `shops` collection. Its Astro schema sets the text limits and the available images. This demo shows the limits and lists your changes. **Save draft** keeps them in this tab. On your own site, the floating toolbar has **Reset** and **Save changes**. A local save updates the source entry.
+Change “Saturday pickup” to “Sunday pickup” above, then select **Change image**. Both fields belong to the `workshop` entry in the `shops` collection. Its [Astro schema](/docs/fields/) limits the title to 80 characters and offers two images. **Save draft** keeps this example in your browser tab.
 
-## Add the integration
+## Add the CMS to your Astro site
+
+With the [private preview package](/docs/) installed, add one integration to your Astro config. Keep your existing components and Content Collections.
 
 ```ts
 // astro.config.mjs
@@ -27,4 +30,10 @@ export default defineConfig({
 })
 ```
 
-Run `astro dev`, open an existing page with `?edit` and click the text you want to change. Save changes to your local entry or [connect GitHub](/docs/github/) for review. [Get started with the private preview](/docs/).
+Run `astro dev` and open a page on localhost with `?edit`. Click an outlined field and type. The editor checks the full entry against its schema before saving. It supports text in Markdown frontmatter and JSON, including nested fields. The Markdown body stays untouched.
+
+## Where do edits go?
+
+**Save changes** writes to the file in your local repository. Review the change with `git diff` and commit it when you're ready. In [GitHub mode](/docs/github/), **Save draft** creates a commit on a separate branch for review.
+
+For client teams, [the Fulldev app](https://full.dev/en/apps/cms/) provides individual accounts, a shared preview and checks before publication. [Compare local editing and the managed CMS](/docs/hosting/).

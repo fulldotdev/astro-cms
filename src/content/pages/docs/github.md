@@ -1,7 +1,7 @@
 ---
 type: docs
-title: "Send changes to GitHub for review"
-description: "Use the same collection schema to save an edit on a separate GitHub branch without changing the local entry."
+title: "Save Astro content to a GitHub draft branch"
+description: "Set up a Git-based CMS workflow for Astro. Save a collection entry to a new GitHub branch, compare the changes and open a pull request."
 label: GitHub drafts
 group: Publishing
 order: 3
@@ -9,7 +9,13 @@ order: 3
 
 ## Choose where saves go
 
-By default, `cms()` writes to your local collection. Use GitHub mode if you want to review the change as a pull request. The editor still runs on your own machine in `astro dev`. Both modes use the same schema and fields.
+By default, `cms()` writes to your local collection. You decide when to commit and push. In GitHub mode, each save creates a commit on a new branch and leaves your local file alone. Both modes use the same [collection schema](/docs/fields/) and run in `astro dev`.
+
+## Do editors sign in with GitHub?
+
+The local integration has no sign-in screen. The dev server uses the token you configure below for every save. The token stays on that machine. To view a private comparison and open a pull request, sign in to GitHub with access to the repository.
+
+For editors who need separate accounts and permissions, see [team access in the Fulldev app](/docs/hosting/).
 
 ## Connect a repository
 

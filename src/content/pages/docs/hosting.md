@@ -1,22 +1,30 @@
 ---
 type: docs
-title: "Host it yourself or work with Fulldev"
-description: "Choose who manages sign-in, repository access and deployment. The content stays in your project either way."
-label: Hosting and costs
+title: "Hosting an Astro site with Fulldev CMS"
+description: "Keep your current host. Edit locally in Astro or give your team access to a shared preview, feedback and publishing through the Fulldev app."
+label: Hosting and access
 group: Resources
 order: 5
 ---
 
-## Edit locally, host anywhere
+## Can I keep my current host?
 
-The Astro integration runs on your machine during development. Save to your checkout or [send a draft to GitHub](/docs/github/), then deploy with your usual provider. You can serve the finished website as static files. An editor or a Fulldev account is not required on that host.
+Yes. The [Astro integration](/docs/) runs on your computer during development. Deploy the finished site through your existing provider. A static host can serve it without a CMS server or a Fulldev account.
 
-## Managed by Fulldev
+## Who can edit the site?
 
-For a client team that wants to edit a site without maintaining a GitHub integration, Fulldev can set up access, editing fields and publication checks. The managed service also supports changes through your own AI. Scope and pricing depend on your website.
+With `astro dev` running, open a page on localhost with `?edit`. You can edit the local collection files without signing in. The editor and the local save route stay out of the production build. Adding `?edit` to a public page gives visitors no editing access.
 
-[See the managed CMS](https://full.dev/en/apps/cms/) · [Request a demo](https://full.dev/en/contact/#first-call)
+[GitHub drafts](/docs/github/) use a token on your dev server. It lets the server create a branch. If you build your own online editor, you need to handle sign-in and decide who can edit each file. Keep the dev server local.
 
-## Using Fulldev UI
+## When does a team need the Fulldev app?
 
-The standalone editor works on plain HTML. You can also use [Fulldev UI](https://ui.full.dev/) for the layout and controls. Keep the editable text in your site’s composition so the component source stays portable.
+Choose the [managed CMS](https://full.dev/en/apps/cms/) when someone needs to change opening hours without running Astro. Each editor signs in to Fulldev and edits the fields they have access to. Fulldev connects the repository, sets up previews and runs the agreed checks before publication. Your team can also request changes through its own AI.
+
+If a client only needs to review a preview, you can enable [Website feedback](https://full.dev/en/apps/website-feedback/). A guest can leave a comment on the page and reply in their own open threads without an account. Commenting gives them no permission to change the page.
+
+The standalone integration includes no comment service. For managed editing or feedback, [request a demo](https://full.dev/en/contact/#first-call) to check compatibility, hosting and pricing for your site.
+
+## Can I use Fulldev UI?
+
+Yes. [Fulldev UI](https://ui.full.dev/) components can render your collection data. Keep each [editable field](/docs/fields/) in its own text element, such as a heading inside a block.

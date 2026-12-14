@@ -50,9 +50,9 @@
   },
   "docs": {
     "callout": {
-      "description": "For a client team that wants to edit a site without maintaining a GitHub integration, Fulldev can set up access, editing fields and publication checks.",
+      "description": "Need a shared preview? Give each editor a Fulldev account and choose which parts of the site they can change.",
       "button": {
-        "label": "See the managed CMS",
+        "label": "Explore the Fulldev app",
         "href": "https://full.dev/en/apps/cms/"
       }
     }
