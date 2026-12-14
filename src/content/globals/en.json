@@ -1,6 +1,6 @@
 {
-  "name": "Company name",
-  "description": "A one-sentence description of the company.",
+  "name": "Fulldev CMS",
+  "description": "Edit Astro content on the page and review each proposed change in GitHub.",
   "languageName": "English",
   "labels": {
     "skipToContent": "Skip to content",
