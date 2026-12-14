@@ -1,36 +1,51 @@
 ---
 type: docs
-title: "Choose editable fields and images"
-description: "Keep the layout in your components. Select the text and image choices that belong to an editor."
+title: "Use the fields in your Astro schema"
+description: "See how an entry becomes editable, how to set text limits and how to offer a choice of images."
 label: Fields and images
 group: Setup
 order: 2
 ---
 
-## Text
+## How the editor finds a field
 
-Put `data-cms="title"` on the element that contains the text only. If your heading includes an icon, wrap just the text in a span. Use each field name once per editor. Use a single line of plain text without surrounding whitespace. Keep the original value intact when rendering it. The editor preserves nonbreaking spaces in unchanged text and converts line breaks in pasted text to spaces.
+On a local `?edit` page, Fulldev CMS follows entries from `getEntry`, `getCollection` and `getEntries`. The collection supplies the schema. Astro supplies the source file. Each directly rendered value keeps its connection to the entry, even if another entry uses the same words.
 
-## Images
+Use the built-in `glob()` loader with one Markdown or JSON file per entry under `src/content/` or `content/`. Define the schema in your site's content config. On save, the editor checks the original value and runs the proposed entry through the schema, including custom validation.
 
-Copy [city-bike.svg](/city-bike.svg) and [touring-bike.svg](/touring-bike.svg) into `public/`, or supply two approved images with those names. In the [starter example](/docs/), add this inside the article.
+## Text and nested fields
+
+Render an existing single-line string as the only text inside an element. It can come from an object or an item in an array.
 
 ```astro
-<img data-cms="image" src={shop.data.image}
-  width="720" height="280" style="max-width: 100%; height: auto"
-  alt="Side view of a city bicycle" />
+<h1>{shop.data.title}</h1>
+<p>{shop.data.hours.saturday}</p>
 ```
 
-Pass the choices alongside `onChange` in the options to `edit`.
+Set text limits in Zod, for example `z.string().min(1).max(80)`. For text you want to keep fixed, use `z.string().readonly()`. The editor uses the first matching element for each field. It skips links, buttons, identifiers, formatted text and headings that mix multiple values. If a heading contains an icon, put the text in a separate `span`.
+
+## Dynamic routes
+
+In `getStaticPaths()`, pass the entry as `props: { entry }` or `props: entry`. Read `entry.data.title` or `Astro.props.data.title` in the page template. If you extract the title into a separate string while building paths, Astro caches that string and the editor cannot trace it back to its field.
+
+During an edit, the integration tracks the source of display text. Read these values while rendering each page. Avoid storing rendered strings in a shared module cache. Use stable IDs, `reference()`, enums or read-only fields for lookups and comparisons. A default value missing from the source or a value changed by a schema transform stays read-only.
+
+## Choose an image
+
+Copy [city-bike.svg](/city-bike.svg) and [touring-bike.svg](/touring-bike.svg) to `public/`. In the [workshop example](/docs/), add one field to the shop schema.
 
 ```ts
-images: { image: ["/city-bike.svg", "/touring-bike.svg"] },
+image: z.enum(["/city-bike.svg", "/touring-bike.svg"]),
 ```
 
-Add the same list as `image` in the server’s `fields` object. Use at least two distinct paths and choose images with the same meaning so the alt text stays accurate. The editor adds a **Change image** button. Style it with `[data-cms-change]`. It cycles through existing files. Use a plain `img` on this route. Uploads, `srcset` and `picture` are outside this first version.
+Add `image: /city-bike.svg` to the workshop frontmatter and render the image below the description.
 
-## Keep the rest of the entry intact
+```astro
+<img src={shop.data.image} width="720" height="280" alt="Bicycle in side view" />
+```
 
-Only top-level strings in one JSON entry are editable. A nested FAQ list can still render through a [Fulldev UI FAQ block](https://ui.full.dev/blocks/faqs/). Changing the title leaves that list in the file. Markdown bodies and rich text need a separate editor.
+**Change image** cycles through the paths in the schema. Choose images that share an accurate description.
 
-Call `reset()` on the object returned by `edit` to restore the initial values. Call `destroy()` before removing the editor from a page.
+## What stays in your project
+
+This version edits existing plain text and approved image paths. Use your usual tools for Markdown bodies, rich text, adding or reordering entries, uploads, `picture`, `srcset`, Astro's optimized images and remote loaders. Keep routing, styling and other program logic separate from the text visitors read.

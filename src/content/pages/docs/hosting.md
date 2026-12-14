@@ -7,11 +7,9 @@ group: Resources
 order: 5
 ---
 
-## Self-hosted
+## Edit locally, host anywhere
 
-The standalone editor runs on a page in your own Astro project. A static site can serve the public pages and the browser demo. Saving to GitHub also requires an authenticated server route or function. Your team manages sign-in, GitHub access, previews, checks and backups.
-
-The local preview has no Fulldev subscription charge. Your GitHub and hosting plans may have their own costs. This version is available for review before the public release.
+The Astro integration runs on your machine during development. Save to your checkout or [send a draft to GitHub](/docs/github/), then deploy with your usual provider. You can serve the finished website as static files. An editor or a Fulldev account is not required on that host.
 
 ## Managed by Fulldev
 

@@ -1,7 +1,7 @@
 ---
 type: docs
-title: "Troubleshoot a draft that did not save"
-description: "Find the cause of a missing field, a rejected save or a preview that shows an earlier version."
+title: "Troubleshoot an edit"
+description: "Check the local editor, collection schema and GitHub connection when a change does not appear."
 label: Troubleshooting
 group: Resources
 order: 6
@@ -9,17 +9,17 @@ order: 6
 
 ## Nothing is editable
 
-Check that the editing script ran on the preview route. Each `data-cms` name must appear once inside the editor root and belong to a plain text leaf or a supported image. Check the console for a missing image choice or a duplicate field.
+Open the page on your local HTTP dev server with `?edit`. Check that `cms()` is in `astro.config.mjs`, restart `astro dev` and use the localhost URL it prints. A production build, a tunnel and a deployed preview do not enable local writes.
 
-## The server rejected the draft
+Check the entry in `src/content.config.ts`. This preview reads the built-in `glob()` loader and a Zod schema. Render a plain field such as `<h1>{entry.data.title}</h1>`. A prefix, a transformation or a second child in the same element can prevent a match. See [supported fields](/docs/fields/).
 
-- **400 or 415**. Send JSON with `save` to the same origin. Check whether a proxy changes the request.
-- **403**. Confirm the editor is signed in, the session permits this document and the origin matches the configured value.
-- **409**. The deployed page and GitHub disagree. Copy your text, refresh the preview from the base branch and try again.
-- **413 or 422**. Send at most 64 KiB. Supply exactly the allowed fields, nonempty strings within their limits and approved image paths. Make a change before saving. Check that the source is a valid JSON object.
-- **500**. Check the server configuration, including the exact origin without a trailing slash. Choose a repository in `owner/name` form, a branch such as `main` or `release-1.0`, and an existing JSON file under `src/content/`.
-- **502**. Check the server log from `onGitHubError`. A GitHub 401 or 403 can indicate an expired token or insufficient access, 404 can mean a missing repository, branch or path, and 429 indicates a rate limit. A null status means no response arrived. Check for an existing draft before retrying after a network interruption.
+## A change will not save
 
-## The site still shows the old text
+- **403**. Open the page directly on localhost. In GitHub mode, confirm that the dev server received the token.
+- **409**. The source value changed or the server lost the editing session. Copy your text, reload the current entry and try again. In GitHub mode, compare your local entry with the base branch, including line endings. Sync the file before you edit.
+- **413 or 422**. Keep the change under 64 KiB. Check the full entry against its schema. Use nonempty single-line text and an approved image. Use simple frontmatter values without YAML anchors or block scalars.
+- **502**. Check GitHub access, branch name, repository path and token expiry. After a network interruption, look for a draft branch before trying again.
 
-The compare link opens a branch. It does not publish. Check the pull request’s latest commit, the deployment status and the domain you are viewing. [Review the publishing steps](/docs/publishing/).
+## The public site still shows the old text
+
+A local save changes a file in your checkout. A GitHub save creates a draft branch. Both need your usual [review and deployment](/docs/publishing/) before visitors see a change. The homepage demo keeps its draft only in the current browser tab.

@@ -7,8 +7,10 @@ type Options = {
 
 // Opt in on a dedicated preview. Only text leaves and explicitly listed
 // image choices are editable. A published page need not ship this module.
-export function edit(root: HTMLElement, options: Options) {
-  const fields = [...root.querySelectorAll<HTMLElement>("[data-cms]")]
+export function edit(root: HTMLElement | HTMLElement[], options: Options) {
+  const fields = Array.isArray(root)
+    ? root
+    : [...root.querySelectorAll<HTMLElement>("[data-cms]")]
   const original: Values = Object.create(null)
   const lifecycle = new AbortController()
   const settings = { signal: lifecycle.signal }
@@ -134,6 +136,10 @@ export function edit(root: HTMLElement, options: Options) {
   notify()
   return {
     reset,
+    accept() {
+      Object.assign(original, snapshot())
+      notify()
+    },
     destroy() {
       lifecycle.abort()
       for (const remove of cleanup) remove()
@@ -166,6 +172,10 @@ export async function save(draft: Draft, endpoint = "/api/draft") {
         "Draft not saved. Check the server configuration."
     )
   }
+  return comparison(result)
+}
+
+export async function comparison(result: Response) {
   const data = await result.json()
   const compare: unknown = data?.compare
   const target = typeof compare === "string" ? URL.parse(compare) : null

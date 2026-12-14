@@ -9,7 +9,7 @@ order: 4
 
 ## Before you merge
 
-Open the comparison link returned by the editor. Check the target branch, the JSON file path and the changed fields. A draft can be abandoned without touching the live site.
+For a local save, review the file in Git and push a branch. For a GitHub draft, open the comparison link returned by the editor. Check the target branch, the entry path and the changed fields. A draft can be abandoned without touching the live site.
 
 Create the pull request. Open the hosting provider’s preview for that commit and test the changed section on mobile and desktop. Check that the image and alt text still match, then review the build and accessibility checks required by your repository.
 

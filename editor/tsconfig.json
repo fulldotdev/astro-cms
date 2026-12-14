@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "strict": true,
+    "rewriteRelativeImportExtensions": true,
     "target": "ES2023",
     "module": "NodeNext",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],

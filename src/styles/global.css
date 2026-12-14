@@ -217,7 +217,8 @@
 
 /* The homepage example (src/components/elements/demo.astro). Once the editor
    runs, each editable field shows a dashed outline in the primary colour,
-   solid while it is edited; DESIGN.md keeps them visible. */
+   solid while it is edited, and in the destructive colour while its text
+   breaks the schema's limits; DESIGN.md keeps them visible. */
 #workshop [contenteditable],
 #workshop[data-editing] img[data-cms] {
   outline: 1.5px dashed color-mix(in oklab, var(--primary) 60%, transparent);
@@ -239,6 +240,10 @@
 #workshop [contenteditable]:focus {
   outline: 2px solid var(--primary);
   background-color: color-mix(in oklab, var(--primary) 5%, transparent);
+}
+/* Same specificity as :hover and :focus above, so it wins in every state. */
+#workshop [contenteditable][aria-invalid="true"] {
+  outline-color: var(--destructive);
 }
 #workshop [data-cms-change] {
   @apply absolute right-3 bottom-3 inline-flex h-8 cursor-pointer items-center rounded-md border bg-background px-3 text-sm font-medium shadow-sm transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;

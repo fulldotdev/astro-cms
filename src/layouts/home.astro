@@ -1,8 +1,10 @@
 ---
 import { getEntry } from "astro:content"
+import { fieldsFor } from "@fulldotdev/cms/fields"
 import ArrowRight from "@lucide/astro/icons/arrow-right"
 
 import type { HomeSchema } from "@/schemas/pages/home"
+import { shopSchema } from "@/schemas/shop"
 import { getDocs } from "@/lib/docs"
 import Base from "@/layouts/base.astro"
 import { Button } from "@/components/ui/button"
@@ -17,7 +19,7 @@ interface Props {
 }
 const { page } = Astro.props
 const shop = await getEntry("shops", "workshop")
-if (!shop?.filePath) throw new Error("Missing workshop entry")
+if (!shop) throw new Error("Missing workshop entry")
 const docs = await getDocs()
 ---
 
@@ -43,7 +45,12 @@ const docs = await getDocs()
         ))}
       </div>
       <div class="mt-14 w-full">
-        <Demo {...shop.data} file={shop.filePath} />
+        <Demo
+          {...shop.data}
+          collection={shop.collection}
+          entryId={shop.id}
+          fields={fieldsFor(shopSchema, shop.data)}
+        />
       </div>
     </SectionContainer>
     <Section>

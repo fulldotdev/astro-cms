@@ -1,6 +1,6 @@
 {
   "name": "Fulldev CMS",
-  "description": "Edit Astro content on the page and review each proposed change in GitHub.",
+  "description": "Edit Astro Content Collections on the page, within the limits of their schemas.",
   "languageName": "English",
   "labels": {
     "skipToContent": "Skip to content",
@@ -58,7 +58,7 @@
     }
   },
   "footer": {
-    "description": "Edit Astro content where it appears. Keep your work in Git.",
+    "description": "Edit Astro Content Collections where they appear. Keep your work in Git.",
     "columns": [
       {
         "title": "Documentation",

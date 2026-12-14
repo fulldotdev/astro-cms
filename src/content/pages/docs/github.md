@@ -1,152 +1,43 @@
 ---
 type: docs
-title: "Save a draft branch on GitHub"
-description: "Connect an authenticated server route. A save creates a commit on a new branch and returns a comparison link."
+title: "Send changes to GitHub for review"
+description: "Use the same collection schema to save an edit on a separate GitHub branch without changing the local entry."
 label: GitHub drafts
 group: Publishing
 order: 3
 ---
 
-## Who can save
+## Choose where saves go
 
-Each editor in this example needs a GitHub account with write access to the site repository. They review the diff and open a pull request on GitHub. For a team that wants someone else to operate that workflow, see [managed editing](/docs/hosting/).
+By default, `cms()` writes to your local collection. Use GitHub mode if you want to review the change as a pull request. The editor still runs on your own machine in `astro dev`. Both modes use the same schema and fields.
 
-Use Node 24 with an [Astro server adapter](https://docs.astro.build/en/guides/on-demand-rendering/). The editor uses your site's login. It does not provide sign-in.
+## Connect a repository
 
-1. Install your GitHub App on the site repository with **Contents** read and write.
-2. Follow [GitHub's web application flow](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app). Verify the returned state, exchange the code on the server and keep the user access token in a server-side session. Refresh it before it expires.
-3. In [Astro middleware](https://docs.astro.build/en/guides/middleware/), look up the session on every request. Set `locals.editor` to `null` or an object with `githubToken: string` and `canEditWorkshop: boolean`. Declare that type in `App.Locals`. Decide access to this entry on the server. Never pass the session or token to a client script.
-
-## Protect the editing page
-
-In `src/pages/edit.astro`, put this in the [starter page](/docs/) frontmatter before reading the entry. Keep the public page static and free of editing controls.
+Start with a clean checkout of the base branch. The entry must match the file on GitHub byte for byte, including line endings. A mismatch stops the save. In `astro.config.mjs`, replace the repository and base branch with your own.
 
 ```ts
-export const prerender = false
-if (!Astro.locals.editor?.canEditWorkshop) {
-  return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } })
-}
-Astro.response.headers.set("Cache-Control", "private, no-store")
+import { defineConfig } from "astro/config"
+import cms from "@fulldotdev/cms/astro"
+
+export default defineConfig({
+  integrations: [
+    cms({ github: { repository: "owner/site", base: "main" } }),
+  ],
+})
 ```
 
-## Connect the save route
+If Astro lives in a subdirectory, add `directory: "apps/site"` next to `base`. Use the path from the repository root to the Astro project. Omit it when the site is at the repository root.
 
-The two examples below include the [image field](/docs/fields/). For a text-only page, remove the `image` line in `fields` and the `images` line in `edit`. The server requires exactly the marked fields, including unchanged ones.
+Create a [fine-grained GitHub token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) restricted to that repository, with read and write access to **Contents**. Use an account with permission to create a branch. Choose an expiration date.
 
-In `src/pages/api/draft.ts`, replace the example origin and repository. Check the session again, even if the editing page already checked it.
+Provide the token through your shell's secret manager as `FULLDEV_CMS_GITHUB_TOKEN` in the environment of the process that runs `astro dev`. Restart the dev server. Keep the token out of configuration files, client scripts and public environment variables. Only run this on a trusted local project.
 
-```ts
-import type { APIRoute } from "astro"
-import { createDraft } from "@fulldotdev/cms/github"
+## Save a draft
 
-export const prerender = false
-export const POST: APIRoute = ({ request, locals }) =>
-  createDraft(request, {
-    origin: "https://preview.example.com",
-    repository: "owner/shop",
-    base: "main",
-    path: "src/content/shops/workshop.json",
-    fields: {
-      title: 80,
-      description: 240,
-      image: ["/city-bike.svg", "/touring-bike.svg"],
-    },
-    onGitHubError: ({ operation, status }) => {
-      console.error("GitHub draft failed", operation, status)
-    },
-    authorize: async () => {
-      const user = locals.editor
-      return user?.canEditWorkshop ? user.githubToken : null
-    },
-  })
-```
+Open `/workshop/?edit` from [Get started](/docs/). Change the pickup time and choose **Save draft**. The server reads the original file at the base commit and validates the edit. A successful save creates one commit on a new `cms/` branch. Your checkout and the base branch stay unchanged.
 
-The server chooses the repository, base, path and allowed fields. Use an existing JSON file under `src/content/`. Use letters, digits, underscores or hyphens for folder names and file stems. Configure the exact preview origin without a trailing slash. If your host adds a trailing slash to API routes, call `save(draft, "/api/draft/")` directly. A redirect is rejected.
+Choose **Last draft** to see the comparison on GitHub. Open a pull request there to start the review. Each new save starts from the configured base, so combine related changes in one save. Remove unneeded draft branches through your normal GitHub workflow.
 
-## Save from the page
+## Editing with a team
 
-Replace the starter's `<pre>` and script with this button, status, link and script. The link keeps pointing to the last saved branch while you work on the next change.
-
-```astro
-<button type="button" id="save" disabled>Save draft</button>
-<p role="status" id="status"></p>
-<a id="compare" hidden>Review last draft on GitHub</a>
-<script>
-  import { edit, save, type Draft } from "@fulldotdev/cms"
-  const button = document.querySelector<HTMLButtonElement>("#save")!
-  const link = document.querySelector<HTMLAnchorElement>("#compare")!
-  const status = document.querySelector("#status")!
-  let draft: Draft
-  let saved: Draft | undefined
-  let pending = false
-
-  function update(error?: string) {
-    const matches = (values: Draft["after"]) => Object.keys(draft.after)
-      .every(key => draft.after[key] === values[key])
-    const original = matches(draft.before)
-    const current = saved && matches(saved.after)
-    const { title, description } = draft.after
-    const invalid = !title || title.length > 80
-      ? "Use 1 to 80 characters for the title."
-      : !description || description.length > 240
-      ? "Use 1 to 240 characters for the description." : ""
-    button.disabled = pending || original || !!current || !!invalid
-    status.textContent = error || invalid || (pending ? "Saving…"
-      : current ? "Draft saved."
-      : original ? (saved ? "Showing the original page." : "")
-      : "Unsaved changes.")
-  }
-
-  edit(document.querySelector<HTMLElement>("#shop")!, {
-    images: { image: ["/city-bike.svg", "/touring-bike.svg"] },
-    onChange(value) {
-      draft = value
-      update()
-    },
-  })
-  button.onclick = async () => {
-    const sent = draft
-    pending = true
-    update()
-    let message: string | undefined
-    try {
-      const result = await save(sent)
-      saved = sent
-      link.href = result.compare
-      link.hidden = false
-    } catch (error) {
-      message = error instanceof Error ? error.message : "Save failed."
-    } finally {
-      pending = false
-      update(message)
-    }
-  }
-</script>
-```
-
-## Review and publish
-
-Follow **Review last draft on GitHub** and check the file diff. Open a pull request to request a deploy preview and run your project's checks. Only merge the reviewed branch when the site is ready. Each save starts a separate proposal from the configured base. Keep the comparison links you need. Close superseded pull requests and remove their draft branches in GitHub when your team is finished with them.
-
-A conflict means a field changed on the base since the page was built. Preserve your text, reload the latest preview and reapply the edit. [See how to recover a published change](/docs/publishing/).
-
-## More than one entry
-
-Use `src/pages/api/draft/[id].ts` and call `save(draft, "/api/draft/workshop")`. Add `editableIds: string[]` to the server-side session type and populate it with the entries this user may edit. Destructure `params` alongside `request` and `locals`. Inside `POST`, check access before looking up the file.
-
-```ts
-const id = params.id
-const user = locals.editor
-const headers = { "Cache-Control": "no-store" }
-if (!id || !user?.editableIds.includes(id)) {
-  return new Response(null, { status: 403, headers })
-}
-const entries = new Map([
-  ["workshop", "src/content/shops/workshop.json"],
-  ["store", "src/content/shops/store.json"],
-])
-const path = entries.get(id)
-if (!path) return new Response(null, { status: 404, headers })
-```
-
-Pass `path` and `authorize: async () => user.githubToken` to `createDraft` after this check. Use the same entry permission check on the editing page. Use a separate field list for entries with a different schema.
+The local integration assumes one developer at their own computer. Never expose the dev server or share a token with editors. For a site with team sign-in, see [hosting options](/docs/hosting/).

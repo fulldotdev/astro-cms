@@ -5,6 +5,8 @@
   "entry": [
     "src/layouts/*.md.ts",
     "scripts/*.test.ts",
+    "editor/astro.ts",
+    "editor/client.ts",
     "editor/editor.ts",
     "editor/github.ts",
     "editor/*.test.ts",

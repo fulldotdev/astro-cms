@@ -1,6 +1,6 @@
 # Fulldev CMS
 
-This private release candidate contains the standalone editor in [editor](editor/README.md) and its Astro documentation site. Only the documentation is built to `dist`. The demo changes a workshop page in the browser and downloads JSON. No GitHub token is configured on the docs site.
+This private release candidate contains the standalone editor in [editor](editor/README.md) and its Astro documentation site. Only the documentation is built to `dist`. The demo uses the workshop collection schema and keeps a draft in the browser tab. No GitHub token is configured on the docs site.
 
 Use Node 24 and `vp install --frozen-lockfile`. Run `vp run dev` for the docs, `vp run check` for the package, tests and site sources, and `vp run build` for the site, social images and output checks. Build the package alone with `vp exec tsc -p editor`. Follow [Get started](src/content/pages/docs/index.md) and [GitHub drafts](src/content/pages/docs/github.md) to use it in another site.
 
