@@ -7,14 +7,17 @@ group: Setup
 order: 1
 ---
 
-## Install the private preview
+## Install Fulldev CMS
 
 Already have a local [Astro Content Collection](https://docs.astro.build/en/guides/content-collections/) with a Zod schema and a `glob()` loader? Keep your files and components. Otherwise, use the [workshop example](#try-it-with-a-new-collection) below.
 
-The package is private and not on npm yet. [Try the editor on this guide](#editor) without installing it. Edits disappear when you exit or reload. If you have the repository, use Node 24 and [Vite+](https://viteplus.dev/).
+[Try the editor on this guide](#editor) without installing it. Exit or reload to restore the original text.
 
-1. In the CMS checkout, run `vp install --frozen-lockfile` and `vp exec tsc -p editor`.
-2. In your Astro project, run `vp add file:../astro-cms/editor`. Adjust the path to your checkout.
+For local editing, install the [open-source package](https://github.com/fulldotdev/astro-cms) in your Astro project. With [Vite+](https://viteplus.dev/), run the following command.
+
+```sh
+vp add -D https://github.com/fulldotdev/astro-cms/releases/download/v0.1.0/fulldotdev-cms-0.1.0.tgz
+```
 
 ## Add the Astro CMS integration
 

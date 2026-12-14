@@ -183,9 +183,7 @@ const jsonLd: Graph = {
       logo={global.logo}
       github={{
         href: `https://github.com/${githubRepo}`,
-        label: repository.private
-          ? global.labels.privateGithub
-          : global.labels.github,
+        label: global.labels.github,
         stars: repository.stargazers_count,
       }}
       navigation={navigation}

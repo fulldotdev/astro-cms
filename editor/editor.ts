@@ -5,6 +5,67 @@ type Options = {
   images?: Record<string, readonly string[]>
 }
 
+const singleLine = (text: string) =>
+  text.replace(/\u00a0/g, " ").replace(/[\r\n]+/g, " ")
+
+/** Bind a single text field. The host chooses when editing starts and ends. */
+export function inlineText(field: HTMLElement, onInput: () => void) {
+  const previous = field.getAttribute("contenteditable")
+  const lifecycle = new AbortController()
+  const settings = { signal: lifecycle.signal }
+  const doc = field.ownerDocument
+  try {
+    field.contentEditable = "plaintext-only"
+  } catch {
+    // Older Firefox only supports true. Handle all pastes as text there.
+    field.contentEditable = "true"
+  }
+  field.addEventListener(
+    "paste",
+    (event) => {
+      const text = event.clipboardData?.getData("text/plain")
+      if (
+        text &&
+        field.contentEditable === "plaintext-only" &&
+        text === singleLine(text)
+      )
+        return
+      event.preventDefault()
+      const selection = doc.getSelection()
+      if (!text || !selection?.rangeCount) return
+      const range = selection.getRangeAt(0)
+      if (!field.contains(range.commonAncestorContainer)) return
+      range.deleteContents()
+      const pasted = doc.createTextNode(singleLine(text))
+      range.insertNode(pasted)
+      selection.collapse(pasted, pasted.length)
+      onInput()
+    },
+    settings
+  )
+  field.addEventListener(
+    "beforeinput",
+    (event) => {
+      if (
+        [
+          "insertParagraph",
+          "insertLineBreak",
+          "deleteByDrag",
+          "insertFromDrop",
+        ].includes(event.inputType)
+      )
+        event.preventDefault()
+    },
+    settings
+  )
+  field.addEventListener("input", onInput, settings)
+  return () => {
+    lifecycle.abort()
+    if (previous === null) field.removeAttribute("contenteditable")
+    else field.setAttribute("contenteditable", previous)
+  }
+}
+
 // Opt in on a dedicated preview. Only text leaves and explicitly listed
 // image choices are editable. A published page need not ship this module.
 export function edit(root: HTMLElement | HTMLElement[], options: Options) {
@@ -14,8 +75,6 @@ export function edit(root: HTMLElement | HTMLElement[], options: Options) {
   const original: Values = Object.create(null)
   const lifecycle = new AbortController()
   const settings = { signal: lifecycle.signal }
-  const singleLine = (text: string) =>
-    text.replace(/\u00a0/g, " ").replace(/[\r\n]+/g, " ")
   function readText(field: HTMLElement) {
     const text = (field.textContent ?? "").trim()
     // A nonbreaking space in the source is part of the stale-write check.
@@ -82,46 +141,14 @@ export function edit(root: HTMLElement | HTMLElement[], options: Options) {
       field.after(button)
       cleanup.push(() => button.remove())
     } else {
-      const editable = field.getAttribute("contenteditable")
-      const hint = field.getAttribute("aria-description")
-      field.contentEditable = "plaintext-only"
-      if (hint === null)
-        field.setAttribute("aria-description", `Editable ${key}`)
-      field.addEventListener(
-        "paste",
-        (event) => {
-          const text = event.clipboardData?.getData("text/plain")
-          if (!text || text === singleLine(text)) return
-          event.preventDefault()
-          const selection = field.ownerDocument.getSelection()
-          if (!selection?.rangeCount) return
-          const range = selection.getRangeAt(0)
-          if (!field.contains(range.commonAncestorContainer)) return
-          range.deleteContents()
-          const pasted = field.ownerDocument.createTextNode(singleLine(text))
-          range.insertNode(pasted)
-          selection.collapse(pasted, pasted.length)
-          notify()
-        },
-        settings
+      const addHint = !field.matches(
+        "[aria-description], [aria-label], [aria-labelledby], [aria-describedby]"
       )
-      field.addEventListener(
-        "beforeinput",
-        (event) => {
-          if (
-            ["insertParagraph", "insertLineBreak", "insertFromDrop"].includes(
-              event.inputType
-            )
-          )
-            event.preventDefault()
-        },
-        settings
-      )
-      field.addEventListener("input", notify, settings)
+      if (addHint) field.setAttribute("aria-description", `Editable ${key}`)
+      const stop = inlineText(field, notify)
       cleanup.push(() => {
-        if (editable === null) field.removeAttribute("contenteditable")
-        else field.setAttribute("contenteditable", editable)
-        if (hint === null) field.removeAttribute("aria-description")
+        stop()
+        if (addHint) field.removeAttribute("aria-description")
       })
     }
   }

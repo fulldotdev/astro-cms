@@ -28,7 +28,7 @@ seo:
 
 ## Add it to your Astro site
 
-Install the private preview and add one integration. Your pages, components and Content Collections stay as they are.
+Install [Fulldev CMS](/docs/) and add one integration. Your pages, components and Content Collections stay as they are.
 
 ```ts
 // astro.config.mjs

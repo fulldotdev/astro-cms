@@ -7,7 +7,6 @@
     "navigation": "Main navigation",
     "documentation": "Documentation",
     "github": "View Fulldev CMS on GitHub",
-    "privateGithub": "View Fulldev CMS on GitHub (private repository, access required)",
     "theme": "Toggle theme",
     "search": {
       "label": "Search documentation...",
