@@ -241,10 +241,16 @@
   outline: 2px solid var(--primary);
 }
 
-/* Its toggles, in the header and the homepage hero, are tinted while the page
+/* Keep the light text legible when hovering over the blue buttons. */
+[data-slot="button"][data-variant="default"]:hover {
+  background-color: color-mix(in oklab, var(--primary) 90%, transparent);
+}
+
+/* The editor toggles in the header and homepage hero are tinted while the page
    is editable. Until the script shows them, the header separator before one
    stays out and the hero's hint keeps its place unseen. */
 [data-try-editor][data-editing] {
+  color: var(--foreground);
   border-color: color-mix(in oklab, var(--primary) 40%, transparent);
   background-color: color-mix(in oklab, var(--primary) 8%, var(--background));
 }

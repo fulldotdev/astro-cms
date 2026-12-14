@@ -25,7 +25,7 @@ const { header } = await getGlobal(Astro.currentLocale)
       (src/lib/try-editor.ts). The id keeps old links to #editor working. */}
   <SectionContainer
     id="editor"
-    class="flex max-w-4xl flex-col items-center pt-12 text-center lg:px-6 lg:pt-20"
+    class="flex max-w-4xl flex-col items-center pt-10 text-center lg:px-6 lg:pt-16"
   >
     <Heading as="h1" size="xl" class="max-w-4xl">
       {page.title}
@@ -34,12 +34,8 @@ const { header } = await getGlobal(Astro.currentLocale)
       {page.description}
     </Text>
     <div class="mt-8 flex flex-wrap justify-center gap-2">
-      <Button as="a" href={start.href} size="lg">
-        {start.label}
-      </Button>
       <Button
         size="lg"
-        variant="outline"
         aria-describedby="try-editor-hint"
         data-try-editor
         hidden
@@ -47,28 +43,23 @@ const { header } = await getGlobal(Astro.currentLocale)
         <SquarePen data-icon="inline-start" aria-hidden="true" />
         <span data-try-label>{header.tryEditor}</span>
       </Button>
+      <Button as="a" href={start.href} size="lg" variant="outline">
+        {start.label}
+      </Button>
     </div>
-    <Text id="try-editor-hint" variant="muted" class="mt-4">
+    <Text id="try-editor-hint" variant="muted" class="mt-3">
       {page.hint}
     </Text>
   </SectionContainer>
-  <Section>
-    <SectionContainer class="flex max-w-3xl flex-col items-center text-center lg:px-6">
-      <Heading as="h2" class="max-w-2xl">
-        {page.clips.title}
-      </Heading>
-      <Text variant="lead" class="mt-4 max-w-2xl">
-        {page.clips.description}
-      </Text>
-      <div class="mt-10 w-full">
+  <Section class="pt-12 lg:pt-16">
+    <SectionContainer>
+      <div class="mx-auto max-w-5xl">
         <Clips
-          items={page.clips.items}
+          items={page.clips}
           labels={{
             tabs: "Screen recordings",
             play: "Play recording",
             pause: "Pause recording",
-            removed: "Removed",
-            added: "Added",
           }}
         />
       </div>

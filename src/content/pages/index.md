@@ -1,29 +1,26 @@
 ---
 type: home
-title: "An Astro CMS for inline editing"
-description: "Edit Astro Content Collections directly on the page. Fulldev CMS reads your schema and saves changes to local Markdown or JSON files."
+title: "Edit Astro content in place"
+description: "Fulldev CMS uses your existing Content Collections schema. Save to Markdown or JSON, then commit when you’re ready."
 start:
   label: Get started
   href: /docs/
-hint: "Edit the title and intro on this page. Nothing is saved."
+hint: "Edit this title and intro. Nothing is saved."
 clips:
-  title: From page to Markdown
-  description: "Try an edit here, then see how the same editor updates a file on a local Astro site."
-  items:
-    - label: Try here
-      description: "Click Try the editor on any guide. Change the heading in place. Exit restores the original."
-      src: /videos/try-editor.mp4
-      poster: /videos/try-editor.webp
-      file: Browser preview
-      before: "Fields and images in Astro collections"
-      after: "Text and images in Astro collections"
-    - label: Save locally
-      description: "With astro dev running, open the page with ?edit. Save changes writes the new title to the collection entry."
-      src: /videos/save-locally.mp4
-      poster: /videos/save-locally.webp
-      file: src/content/pages/docs/fields.md
-      before: 'title: "Fields and images in Astro collections"'
-      after: 'title: "Text and images in Astro collections"'
+  - label: Browser demo
+    description: "Change a heading on this guide. Exit restores the original."
+    src: /videos/try-editor.mp4
+    poster: /videos/try-editor.webp
+    link:
+      label: Open the guide
+      href: /docs/fields/#editor
+  - label: Local save
+    description: "With astro dev running, save the new title directly to src/content/pages/docs/fields.md."
+    src: /videos/save-locally.mp4
+    poster: /videos/save-locally.webp
+    link:
+      label: Set up local editing
+      href: /docs/#edit-an-existing-page
 seo:
   title: Astro CMS for inline editing | Fulldev
   description: "Edit Astro Content Collections directly on the page. Try the visual editor, use your existing schema and save locally or to a GitHub branch."

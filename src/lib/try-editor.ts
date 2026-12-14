@@ -31,6 +31,11 @@ if (
   let stop: (() => void) | undefined
 
   function start(trigger: HTMLButtonElement) {
+    // Keep the recorded edit still while the visitor tries the real one.
+    for (const clip of document.querySelectorAll<HTMLVideoElement>(
+      "[data-clips] video"
+    ))
+      clip.pause()
     for (const field of fields) field.dataset.cms = field.dataset.tryField
     const bar = toolbar({
       reset: () => editor.reset(),

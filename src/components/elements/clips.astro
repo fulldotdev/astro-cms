@@ -1,9 +1,10 @@
 ---
-// Short silent screen recordings in one viewer, a tab for each, with the line
-// each save changes in its file. Only the posters load until a clip plays.
+// Each silent recording links to the guide where visitors can follow along.
+// Only the posters load until a clip plays.
 // While the viewer is in view the clips play in turn, unless the visitor
 // prefers reduced motion or saves data. Choosing a tab or the play button
 // hands playback to the visitor.
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right"
 import Pause from "@lucide/astro/icons/pause"
 import Play from "@lucide/astro/icons/play"
 
@@ -15,22 +16,18 @@ interface Props {
     description: string
     src: string
     poster: string
-    file: string
-    before: string
-    after: string
+    link: { label: string; href: string }
   }[]
   labels: {
     tabs: string
     play: string
     pause: string
-    removed: string
-    added: string
   }
 }
 const { items, labels } = Astro.props
 ---
 
-<div data-clips class="relative flex flex-col items-center gap-6">
+<div data-clips class="relative flex flex-col items-center gap-4">
   <div
     role="tablist"
     aria-label={labels.tabs}
@@ -44,7 +41,7 @@ const { items, labels } = Astro.props
         aria-controls={`clip-${index}`}
         aria-selected={index === 0 ? "true" : "false"}
         tabindex={index === 0 ? 0 : -1}
-        class="h-8 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
+        class="h-8 rounded-md px-3 text-sm font-medium text-foreground/65 transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
       >
         {item.label}
       </button>
@@ -87,30 +84,20 @@ const { items, labels } = Astro.props
           />
         </Button>
       </div>
-      <div class="grid gap-3 text-left md:grid-cols-2 md:items-start md:gap-8">
+      <div class="flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-6">
         <p
           id={`clip-description-${index}`}
-          class="text-sm leading-6 text-pretty text-muted-foreground"
+          class="text-sm leading-6 text-pretty wrap-anywhere text-muted-foreground"
         >
           {item.description}
         </p>
-        <div class="min-w-0 overflow-hidden rounded-lg border bg-card font-mono text-xs leading-6">
-          <p class="truncate border-b px-3 py-1.5 text-muted-foreground">
-            {item.file}
-          </p>
-          <div class="py-1.5">
-            <del class="flex gap-2 px-3 text-muted-foreground no-underline">
-              <span aria-hidden="true">-</span>
-              <span class="sr-only">{labels.removed}</span>
-              <span class="wrap-anywhere">{item.before}</span>
-            </del>
-            <ins class="flex gap-2 bg-primary/10 px-3 text-foreground no-underline">
-              <span aria-hidden="true">+</span>
-              <span class="sr-only">{labels.added}</span>
-              <span class="wrap-anywhere">{item.after}</span>
-            </ins>
-          </div>
-        </div>
+        <a
+          href={item.link.href}
+          class="inline-flex shrink-0 items-center gap-1 text-sm leading-6 font-medium underline-offset-4 hover:underline"
+        >
+          {item.link.label}
+          <ArrowUpRight class="size-4" aria-hidden="true" />
+        </a>
       </div>
     </div>
   ))}
@@ -139,6 +126,8 @@ const { items, labels } = Astro.props
     let inView = false
 
     const play = (index: number) => {
+      if (auto && document.querySelector("[data-try-editor][data-editing]"))
+        return
       clips[index].video.play().catch(() => {
         // A browser that blocks playback keeps the poster and play button.
       })
