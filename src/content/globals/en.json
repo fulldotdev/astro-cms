@@ -1,104 +1,92 @@
 {
-  "name": "Company name",
-  "description": "A one-sentence description of the company.",
+  "name": "Fulldev CMS",
+  "description": "Edit Astro Content Collections on the page, within the limits of their schemas.",
   "languageName": "English",
   "labels": {
     "skipToContent": "Skip to content",
     "navigation": "Main navigation",
+    "documentation": "Documentation",
+    "github": "View Fulldev CMS on GitHub",
+    "theme": "Toggle theme",
+    "search": {
+      "label": "Search documentation...",
+      "empty": "No results found."
+    },
     "menu": {
       "label": "Open menu",
       "title": "Menu",
-      "description": "Site navigation and actions.",
-      "closeLabel": "Close menu"
+      "description": "Site navigation and actions."
     }
   },
   "logo": {
-    "label": "Company name",
-    "href": "/en/"
-  },
-  "contact": {
-    "email": "info@example.com",
-    "phone": "+31 6 00000000",
-    "address": {
-      "street": "Straatnaam 1",
-      "postalCode": "1234 AB",
-      "city": "Plaats",
-      "country": "NL"
-    }
+    "label": "Fulldev CMS",
+    "src": "../../assets/fulldev.svg",
+    "href": "/"
   },
   "header": {
     "navigation": [
       {
-        "label": "Services",
-        "href": "/en/#services"
+        "label": "Docs",
+        "href": "/docs/"
       },
       {
-        "label": "About",
-        "href": "/en/about/"
-      },
+        "label": "Fulldev UI",
+        "href": "https://ui.full.dev/"
+      }
+    ],
+    "tryEditor": "Try the editor"
+  },
+  "docs": {
+    "callout": {
+      "description": "Give your team a shared preview and choose who can edit each section.",
+      "button": {
+        "label": "Explore the Fulldev app",
+        "href": "https://full.dev/en/apps/cms/"
+      }
+    }
+  },
+  "footer": {
+    "description": "Edit Astro Content Collections where they appear. Keep your work in Git.",
+    "columns": [
       {
-        "label": "Blog",
-        "href": "/en/blog/",
+        "title": "Documentation",
         "links": [
           {
-            "label": "How to choose the right partner",
-            "href": "/en/blog/how-to-choose-the-right-partner/",
-            "icon": "handshake"
+            "label": "Get started",
+            "href": "/docs/"
+          },
+          {
+            "label": "Fields and images",
+            "href": "/docs/fields/"
+          },
+          {
+            "label": "GitHub drafts",
+            "href": "/docs/github/"
+          },
+          {
+            "label": "Hosting",
+            "href": "/docs/hosting/"
           }
         ]
       },
       {
-        "label": "Contact",
-        "href": "/en/contact/"
-      }
-    ],
-    "buttons": [
-      {
-        "label": "Get in touch",
-        "href": "/en/contact/"
-      }
-    ]
-  },
-  "footer": {
-    "description": "A one-sentence description of the company.",
-    "columns": [
-      {
-        "title": "Company",
+        "title": "Fulldev",
         "links": [
           {
-            "label": "About",
-            "href": "/en/about/"
+            "label": "UI library",
+            "href": "https://ui.full.dev/"
           },
           {
-            "label": "Blog",
-            "href": "/en/blog/"
+            "label": "Managed CMS",
+            "href": "https://full.dev/en/apps/cms/"
           },
           {
             "label": "Contact",
-            "href": "/en/contact/"
-          }
-        ]
-      },
-      {
-        "title": "Legal",
-        "links": [
-          {
-            "label": "Privacy policy",
-            "href": "/en/privacy/"
+            "href": "https://full.dev/en/contact/"
           }
         ]
       }
     ],
-    "socials": [
-      {
-        "label": "Instagram",
-        "href": "https://www.instagram.com/bedrijfsnaam/"
-      },
-      {
-        "label": "LinkedIn",
-        "href": "https://www.linkedin.com/company/bedrijfsnaam/"
-      }
-    ],
-    "copyright": "Company name"
+    "copyright": "Fulldev"
   }
 }

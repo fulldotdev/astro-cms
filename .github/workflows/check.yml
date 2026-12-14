@@ -37,6 +37,6 @@ jobs:
       - uses: fulldotdev/.github/.github/actions/review@d3e74bb0a9978c71ad8ce070a2342fc118498b50 # main
         with:
           needs: ${{ toJSON(needs) }}
-          netlify-checks: '["netlify/fulldev-astro-template/deploy-preview"]'
+          netlify-checks: '["netlify/fulldev-cms-docs/deploy-preview"]'
           # Site previews can take longer than the default 15 minutes.
           timeout-minutes: 30

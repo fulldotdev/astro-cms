@@ -1,0 +1,73 @@
+---
+import type { MarkdownHeading } from "astro"
+
+import type { DocsSchema } from "@/schemas/pages/docs"
+import { getGlobal, getMarkdownHref } from "@/lib/content"
+import { getDocs } from "@/lib/docs"
+import Base from "@/layouts/base.astro"
+import Doc1 from "@/components/blocks/doc-1.astro"
+
+interface Props {
+  page: DocsSchema
+  body: string
+  headings: MarkdownHeading[]
+}
+const { page, body, headings } = Astro.props
+const global = await getGlobal(Astro.currentLocale)
+const path = Astro.url.pathname
+const markdownUrl = getMarkdownHref(path)
+// An assistant needs the URL of the guide being reviewed, even before launch.
+const preview =
+  process.env.CONTEXT === "deploy-preview" ||
+  process.env.CONTEXT === "branch-deploy"
+const guideUrl = new URL(
+  markdownUrl,
+  (preview && process.env.DEPLOY_PRIME_URL) || Astro.site
+).href
+
+// Pagination follows the reading order of the navigation.
+const docs = await getDocs()
+const index = docs.findIndex((doc) => doc.href === path)
+const toLink = (offset: number) => {
+  const doc = index < 0 ? undefined : docs[index + offset]
+  return doc && { href: doc.href, title: doc.label }
+}
+---
+
+<Base page={page} docs>
+  <Doc1
+    id="editor"
+    class="max-w-none px-0 md:pr-6 xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-x-0 [&_article+nav>a]:shrink [&_article+nav>a>span]:wrap-anywhere [&_article+nav>a>span]:whitespace-normal xl:[&>div:last-child]:top-20"
+    title={page.title}
+    description={page.description}
+    copyButton={{
+      id: "docs-copy-page",
+      source: `# ${page.title}\n\n${page.description}\n\n${body.trim()}\n`,
+    }}
+    markdownUrl={markdownUrl}
+    tocItems={headings
+      .filter(({ depth }) => depth === 2 || depth === 3)
+      .map((heading) => ({
+        depth: heading.depth,
+        href: `#${heading.slug}`,
+        label: heading.text,
+      }))}
+    callout={global.docs?.callout}
+    previousPage={toLink(-1)}
+    nextPage={toLink(1)}
+    labels={{
+      copyMarkdown: "Copy Markdown",
+      openIn: "Open in",
+      openInMarkdown: "Open in Markdown",
+      openInChatGPT: "Open in ChatGPT",
+      openInClaude: "Open in Claude",
+      openInCursor: "Open in Cursor",
+      assistantPrompt: `Read ${guideUrl}, I want to ask questions about it.`,
+      copyCode: "Copy code",
+      pagination: "Guide pagination",
+      toc: "On This Page",
+    }}
+  >
+    <slot />
+  </Doc1>
+</Base>

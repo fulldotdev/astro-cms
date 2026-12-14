@@ -1,0 +1,48 @@
+{
+  "name": "@fulldotdev/cms",
+  "description": "Inline editing for Astro Content Collections",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Fulldev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fulldotdev/astro-cms.git",
+    "directory": "editor"
+  },
+  "homepage": "https://cms.full.dev/",
+  "bugs": "https://github.com/fulldotdev/astro-cms/issues",
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "./dist/client.js"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/editor.js",
+    "./github": "./dist/github.js",
+    "./astro": "./dist/astro.js",
+    "./fields": "./dist/fields.js",
+    "./toolbar": "./dist/toolbar.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "dependencies": {
+    "jsonc-parser": "3.3.1",
+    "yaml": "2.9.1",
+    "parse5": "8.1.1"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  },
+  "devDependencies": {
+    "astro": "^7.5.0"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    }
+  }
+}

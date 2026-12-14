@@ -1,12 +1,13 @@
 {
-  "name": "astro-template",
+  "name": "fulldev-cms-docs",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/og.ts && node --test scripts/open-graph.test.ts && fulldev-check",
     "fix": "knip --fix && vp install --lockfile-only && node scripts/images.ts && astro sync && eslint . --fix && vp check --fix",
-    "check": "astro sync && vp check && eslint . --max-warnings 0 && knip && node scripts/images.ts --check && tsc --noEmit --noCheck && astro check --minimumFailingSeverity hint",
+    "test:unit": "node --test --test-concurrency=2 editor/*.test.ts",
+    "check": "tsc -p editor && vp run test:unit && astro sync && vp check && eslint . --max-warnings 0 && knip && node scripts/images.ts --check && tsc --noEmit --noCheck && astro check --minimumFailingSeverity hint",
     "images": "node scripts/images.ts",
     "ui:add": "shadcn add"
   },
@@ -37,8 +38,11 @@
   },
   "dependencies": {
     "@data-slot/accordion": "^1.1.3",
+    "@data-slot/command": "^1.1.4",
+    "@data-slot/core": "^1.1.3",
     "@data-slot/dialog": "^1.1.3",
-    "@data-slot/navigation-menu": "^1.1.3",
+    "@data-slot/drawer": "^1.1.4",
+    "@data-slot/dropdown-menu": "^1.1.4",
     "@lexingtonthemes/seo": "^0.4.0",
     "@lucide/astro": "^1.58.0",
     "@tailwindcss/vite": "^4.3.3",

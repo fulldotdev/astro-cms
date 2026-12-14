@@ -1,0 +1,18 @@
+---
+import type { HTMLAttributes } from "astro/types"
+
+import { cn } from "@/lib/utils"
+
+type Props = HTMLAttributes<"div"> & {
+  alwaysRender?: boolean
+}
+
+const { class: className, alwaysRender, ...props } = Astro.props
+---
+
+<div
+  data-slot="command-separator"
+  data-always-render={alwaysRender ? "true" : undefined}
+  class={cn("-mx-1 h-px w-auto bg-border", className)}
+  {...props}
+></div>

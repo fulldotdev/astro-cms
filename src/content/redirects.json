@@ -1,1 +1,6 @@
-[{ "from": "/over/", "to": "/over-ons/" }]
+[
+  { "from": "/docs/publishing/", "to": "/docs/github/#publish-or-undo" },
+  { "from": "/docs/publishing.md", "to": "/docs/github.md" },
+  { "from": "/docs/troubleshooting/", "to": "/docs/#if-an-edit-fails" },
+  { "from": "/docs/troubleshooting.md", "to": "/docs.md" }
+]

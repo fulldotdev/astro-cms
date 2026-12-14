@@ -1,0 +1,98 @@
+---
+import SquarePen from "@lucide/astro/icons/square-pen"
+
+import type { HomeSchema } from "@/schemas/pages/home"
+import { getGlobal } from "@/lib/content"
+import Base from "@/layouts/base.astro"
+import { Button } from "@/components/ui/button"
+import { CodeBlockCopyButton } from "@/components/ui/code-block"
+import { Heading } from "@/components/ui/heading"
+import { Section, SectionContainer } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
+import { Typography } from "@/components/ui/typography"
+import Clips from "@/components/elements/clips.astro"
+
+interface Props {
+  page: HomeSchema
+}
+const { page } = Astro.props
+const { start } = page
+const { header } = await getGlobal(Astro.currentLocale)
+---
+
+<Base page={page}>
+  {/* Try the editor makes the title and description editable in place
+      (src/lib/try-editor.ts). The id keeps old links to #editor working. */}
+  <SectionContainer
+    id="editor"
+    class="flex max-w-4xl flex-col items-center pt-10 text-center lg:px-6 lg:pt-16"
+  >
+    <Heading as="h1" size="xl" class="max-w-4xl">
+      {page.title}
+    </Heading>
+    <Text variant="lead" class="mt-5 max-w-2xl" data-try-intro>
+      {page.description}
+    </Text>
+    <div class="mt-8 flex flex-wrap justify-center gap-2">
+      <Button
+        size="lg"
+        aria-describedby="try-editor-hint"
+        data-try-editor
+        hidden
+      >
+        <SquarePen data-icon="inline-start" aria-hidden="true" />
+        <span data-try-label>{header.tryEditor}</span>
+      </Button>
+      <Button as="a" href={start.href} size="lg" variant="outline">
+        {start.label}
+      </Button>
+    </div>
+    <Text id="try-editor-hint" variant="muted" class="mt-3">
+      {page.hint}
+    </Text>
+  </SectionContainer>
+  <Section class="pt-12 lg:pt-16">
+    <SectionContainer>
+      <div class="mx-auto max-w-5xl">
+        <Clips
+          items={page.clips}
+          labels={{
+            tabs: "Screen recordings",
+            play: "Play recording",
+            pause: "Pause recording",
+          }}
+        />
+      </div>
+    </SectionContainer>
+    <SectionContainer class="max-w-3xl lg:px-6">
+      <div class="rounded-xl border bg-card p-6 sm:p-8">
+        <Typography as="article" id="setup">
+          <slot />
+        </Typography>
+        <div id="config-example" hidden class="relative">
+          <CodeBlockCopyButton
+            value=""
+            copyLabel="Copy code"
+            class="absolute top-2 right-2"
+          />
+        </div>
+        <Button as="a" href={start.href} size="lg" class="mt-8">
+          {start.label}
+        </Button>
+      </div>
+    </SectionContainer>
+  </Section>
+</Base>
+
+<script>
+  // Keep the copyable example and the Markdown export in sync.
+  const code = document.querySelector("#setup pre")
+  const example = document.getElementById("config-example")
+  const copy = example?.querySelector("button")
+  if (code && example && copy) {
+    copy.dataset.copyValue = code.textContent.trim()
+    code.before(example)
+    example.prepend(code)
+    example.hidden = false
+  }
+</script>

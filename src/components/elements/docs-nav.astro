@@ -1,0 +1,46 @@
+---
+// The docs navigation of ui.full.dev (fulldotdev/ui src/components/docs-nav.astro).
+// Its text lines up with the logo; the highlight of a link reaches past that
+// line.
+import { Button } from "@/components/ui/button"
+
+type Props = {
+  currentPath: string
+  navigation: {
+    label: string
+    links: { label: string; href: string }[]
+  }[]
+  label: string
+}
+
+const { currentPath, navigation, label } = Astro.props
+---
+
+<nav aria-label={label} class="flex flex-col gap-4">
+  {navigation.map((group) => (
+    <div class="flex flex-col">
+      <p class="pb-1.5 text-xs font-medium text-muted-foreground">
+        {group.label}
+      </p>
+      <ul class="flex flex-col gap-0.5">
+        {group.links.map((item) => {
+          const active = item.href === currentPath
+          return (
+            <li>
+              <Button
+                as="a"
+                href={item.href}
+                size="sm"
+                variant={active ? "secondary" : "ghost"}
+                aria-current={active ? "page" : undefined}
+                class="-ml-2.25 h-10 w-fit justify-start px-2 text-base lg:h-7.5 lg:text-[0.8rem]"
+              >
+                {item.label}
+              </Button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  ))}
+</nav>

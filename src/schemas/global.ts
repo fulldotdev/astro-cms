@@ -13,11 +13,15 @@ export const globalSchema = ({ image }: SchemaContext) =>
     labels: z.strictObject({
       skipToContent: z.string(),
       navigation: z.string(),
+      // The docs navigation in the sidebar and the menu.
+      documentation: z.string(),
+      github: z.string(),
+      theme: z.string(),
+      search: z.strictObject({ label: z.string(), empty: z.string() }),
       menu: z.strictObject({
         label: z.string(),
         title: z.string(),
         description: z.string(),
-        closeLabel: z.string(),
       }),
     }),
     logo: z.strictObject({
@@ -40,24 +44,17 @@ export const globalSchema = ({ image }: SchemaContext) =>
       })
       .optional(),
     header: z.strictObject({
-      // Links with sub pages open a mega menu, a card per sub page with
-      // its icon and the meta description of that page.
-      navigation: linkSchema
-        .extend({
-          links: linkSchema
-            .extend({ icon: z.string().optional() })
-            .array()
-            .optional(),
-        })
-        .array(),
-      buttons: linkSchema
-        .extend({
-          icon: z.string().optional(),
-          // _blank opens the link in a new tab.
-          target: z.enum(["_self", "_blank"]).optional(),
-        })
-        .array(),
+      navigation: linkSchema.array(),
+      tryEditor: z.string(),
     }),
+    // Beside each guide from xl up, under its table of contents.
+    docs: z
+      .strictObject({
+        callout: z
+          .strictObject({ description: z.string(), button: linkSchema })
+          .optional(),
+      })
+      .optional(),
     footer: z.strictObject({
       description: z.string(),
       columns: z

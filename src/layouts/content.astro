@@ -1,14 +1,18 @@
 ---
+import type { MarkdownHeading } from "astro"
 import type { CollectionEntry } from "astro:content"
 
 import Article from "@/layouts/article.astro"
 import Articles from "@/layouts/articles.astro"
+import Docs from "@/layouts/docs.astro"
+import Home from "@/layouts/home.astro"
 import Page from "@/layouts/page.astro"
 
 interface Props {
   entry: CollectionEntry<"pages">
+  headings: MarkdownHeading[]
 }
-const { entry } = Astro.props
+const { entry, headings } = Astro.props
 const { data } = entry
 // A page type without a layout below reaches unmapped(), which check rejects.
 const unmapped = (page: never): never => {
@@ -17,7 +21,15 @@ const unmapped = (page: never): never => {
 }
 ---
 
-{data.type === "article" ? (
+{data.type === "home" ? (
+  <Home page={data}>
+    <slot />
+  </Home>
+) : data.type === "docs" ? (
+  <Docs page={data} body={entry.body ?? ""} headings={headings}>
+    <slot />
+  </Docs>
+) : data.type === "article" ? (
   <Article page={data}>
     <slot />
   </Article>

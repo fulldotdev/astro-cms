@@ -1,49 +1,45 @@
 ---
-type: page
-translationKey: home
-title: Bedrijfsnaam | Dienst in Plaats
-description: Omschrijving van de homepage voor zoekmachines, rond 150 tekens.
-sections:
-  - type: hero
-    title: Kop die zegt wat je de klant oplevert
-    description: Een of twee zinnen die uitleggen voor wie dit is en waarom het werkt.
-    buttons:
-      - label: Neem contact op
-        href: /contact/
-      - label: Over ons
-        href: /over-ons/
-    image:
-      src: ../../assets/placeholder-wide.webp
-      alt: Omschrijving van de afbeelding
-  - type: features
-    id: diensten
-    title: Wat we doen
-    description: Korte inleiding op de diensten.
-    features:
-      - title: Dienst een
-        description: Wat de klant hieraan heeft.
-        icon: sparkles
-      - title: Dienst twee
-        description: Wat de klant hieraan heeft.
-        icon: shield-check
-      - title: Dienst drie
-        description: Wat de klant hieraan heeft.
-        icon: clock
-  - type: faqs
-    title: Veelgestelde vragen
-    description: Antwoorden op wat klanten vaak vragen.
-    faqs:
-      - question: Een veelgestelde vraag?
-        answer: Het antwoord op die vraag.
-      - question: Nog een veelgestelde vraag?
-        answer: Het antwoord op die vraag.
-  - type: cta
-    title: Klaar om te beginnen?
-    description: Een laatste zin die de bezoeker over de streep trekt.
-    buttons:
-      - label: Neem contact op
-        href: /contact/
-    image:
-      src: ../../assets/placeholder-square.webp
-      alt: Omschrijving van de afbeelding
+type: home
+title: "Edit Astro content in place"
+description: "Fulldev CMS uses your existing Content Collections schema. Save to Markdown or JSON, then commit when you’re ready."
+start:
+  label: Get started
+  href: /docs/
+hint: "Edit this title and intro. Nothing is saved."
+clips:
+  - label: Browser demo
+    description: "Change a heading on this guide. Exit restores the original."
+    src: /videos/try-editor.mp4
+    poster: /videos/try-editor.webp
+    link:
+      label: Open the guide
+      href: /docs/fields/#editor
+  - label: Local save
+    description: "With astro dev running, save the new title directly to src/content/pages/docs/fields.md."
+    src: /videos/save-locally.mp4
+    poster: /videos/save-locally.webp
+    link:
+      label: Set up local editing
+      href: /docs/#edit-an-existing-page
+seo:
+  title: Astro CMS for inline editing | Fulldev
+  description: "Edit Astro Content Collections directly on the page. Try the visual editor, use your existing schema and save locally or to a GitHub branch."
 ---
+
+## Add it to your Astro site
+
+Install [Fulldev CMS](/docs/) and add one integration. Your pages, components and Content Collections stay as they are.
+
+```ts
+// astro.config.mjs
+import { defineConfig } from "astro/config"
+import cms from "@fulldotdev/cms/astro"
+
+export default defineConfig({
+  integrations: [cms()],
+})
+```
+
+Run `astro dev` and add `?edit` to a page's URL. Your [collection schema](/docs/fields/) sets text limits and image choices. The editor stays out of production.
+
+Commit locally when you're ready or [save a GitHub draft](/docs/github/). For team sign-in, shared previews and [editing with AI over MCP](/docs/hosting/#connect-your-ai), use [the Fulldev app](https://full.dev/en/apps/cms/).

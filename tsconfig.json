@@ -2,7 +2,9 @@
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@fulldotdev/cms": ["./editor/editor.ts"],
+      "@fulldotdev/cms/toolbar": ["./editor/toolbar.ts"]
     }
   },
   // ** skips folders that start with a dot, such as src/pages/.well-known.
