@@ -48,6 +48,6 @@ Installed Fulldev UI items stay unchanged. When a site must edit one before the 
 
 ## Fulldev CMS
 
-Use the blue Fulldev logo, Geist and the shared documentation layout. Centre the homepage title and one Get started action above the editable example. Follow it with two silent recordings of the local editor in one player. Pair each recording with the line it changes. Play them once in view, with manual playback for reduced motion and data saving. Finish with the Astro configuration.
+Use the blue Fulldev logo, Geist and the shared documentation layout. Centre Get started and Try the editor below the editable title and intro. Follow them with two silent recordings in one player. Pair each recording with the line it changes. Play them once in view, with manual playback for reduced motion and data saving. Finish with the Astro configuration.
 
-The demo uses the workshop Content Collection entry in a browser frame at `localhost:4321/workshop/?edit`. The entry name, text limits and available images come from Astro. The editable text has dashed primary outlines that turn solid on focus. A list below the page shows each change in words and lets visitors revert it. The draft stays in the current tab. The illustration is local, with the same description in both colorways.
+Try the editor activates the title and intro of the current page. Use the same inline fields and dark toolbar as the local editor. Dashed blue outlines turn solid on focus. Reset restores the text. Exit restores it and ends the demo. Both recordings use the docs site itself.

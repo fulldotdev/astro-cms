@@ -11,7 +11,7 @@ order: 1
 
 Already have a local [Astro Content Collection](https://docs.astro.build/en/guides/content-collections/) with a Zod schema and a `glob()` loader? Keep your files and components. Otherwise, use the [workshop example](#try-it-with-a-new-collection) below.
 
-The package is private and not on npm yet. You can [try the demo](/#editor) without access. If you have the repository, use Node 24 and [Vite+](https://viteplus.dev/).
+The package is private and not on npm yet. [Try the editor on this guide](#editor) without installing it. Edits disappear when you exit or reload. If you have the repository, use Node 24 and [Vite+](https://viteplus.dev/).
 
 1. In the CMS checkout, run `vp install --frozen-lockfile` and `vp exec tsc -p editor`.
 2. In your Astro project, run `vp add file:../astro-cms/editor`. Adjust the path to your checkout.

@@ -215,38 +215,47 @@
   }
 }
 
-/* The homepage example (src/components/elements/demo.astro). Once the editor
-   runs, each editable field shows a dashed outline in the primary colour,
-   solid while it is edited, and in the destructive colour while its text
-   breaks the schema's limits; DESIGN.md keeps them visible. */
-#workshop [contenteditable],
-#workshop[data-editing] img[data-cms] {
-  outline: 1.5px dashed color-mix(in oklab, var(--primary) 60%, transparent);
-  outline-offset: 6px;
+/* Try the editor (src/lib/try-editor.ts) makes the page's title and intro
+   editable. They look as in the local editor (editor/client.ts): a dashed
+   primary outline, tinted on hover, solid while edited. In dark mode the
+   primary is the editor's own Blue 600. */
+[data-try-field][contenteditable] {
+  min-inline-size: 2ch;
+  min-block-size: 1lh;
+  border-radius: var(--radius-sm);
+  outline: 1px dashed var(--primary);
+  outline-offset: 4px;
+  overflow-wrap: anywhere;
+  cursor: text;
+  /* Clear of the sticky header and of the editor's bar at the bottom. */
+  scroll-margin-block: 1rem 6rem;
   transition:
     outline-color 150ms,
     background-color 150ms;
 }
-#workshop [contenteditable] {
-  min-block-size: 1lh;
-  border-radius: var(--radius-sm);
-  overflow-wrap: anywhere;
-  cursor: text;
+[data-try-field][contenteditable]:hover,
+[data-try-field][contenteditable]:focus {
+  background-color: color-mix(in oklab, var(--primary) 6%, transparent);
 }
-#workshop [contenteditable]:hover {
-  outline-color: var(--primary);
-  background-color: color-mix(in oklab, var(--primary) 5%, transparent);
-}
-#workshop [contenteditable]:focus {
+[data-try-field][contenteditable]:focus {
   outline: 2px solid var(--primary);
-  background-color: color-mix(in oklab, var(--primary) 5%, transparent);
 }
-/* Same specificity as :hover and :focus above, so it wins in every state. */
-#workshop [contenteditable][aria-invalid="true"] {
-  outline-color: var(--destructive);
+
+/* Its toggles, in the header and the homepage hero, are tinted while the page
+   is editable. Until the script shows them, the header separator before one
+   stays out and the hero's hint keeps its place unseen. */
+[data-try-editor][data-editing] {
+  border-color: color-mix(in oklab, var(--primary) 40%, transparent);
+  background-color: color-mix(in oklab, var(--primary) 8%, var(--background));
 }
-#workshop [data-cms-change] {
-  @apply absolute right-3 bottom-3 inline-flex h-8 cursor-pointer items-center rounded-md border bg-background px-3 text-sm font-medium shadow-sm transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+[data-try-editor][data-editing]:hover {
+  background-color: color-mix(in oklab, var(--primary) 14%, var(--background));
+}
+[data-slot="separator"]:has(+ [data-try-editor][hidden]) {
+  display: none;
+}
+#editor:has([data-try-editor][hidden]) #try-editor-hint {
+  visibility: hidden;
 }
 
 /* Code in a guide looks like Doc1's code blocks before Doc1 wraps it, and

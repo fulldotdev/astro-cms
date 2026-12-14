@@ -16,12 +16,9 @@ const clipSchema = z.strictObject({
   after: z.string(),
 })
 
-// The homepage: its title, description and buttons above the editable
-// example and the hint that says how to try it, then the clips in one viewer
-// and its Markdown body with the first button again.
 export const homeSchema = (ctx: SchemaContext) =>
   baseSchema(ctx).extend({
-    buttons: linkSchema.array().min(1),
+    start: linkSchema,
     hint: z.string(),
     clips: z.strictObject({
       title: z.string(),

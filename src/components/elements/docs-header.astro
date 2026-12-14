@@ -2,6 +2,8 @@
 // The docs header of ui.full.dev (fulldotdev/ui src/components/docs-header.astro)
 // with the blue Fulldev CMS logo and its GitHub stars. Below lg the
 // navigation moves into a drawer from the bottom, with the slot "menu".
+// "button" toggles Try the editor (src/lib/try-editor.ts), in the bar from lg
+// and in the drawer below it; each stays hidden until that script runs.
 import type { ImageMetadata } from "astro"
 import SquarePen from "@lucide/astro/icons/square-pen"
 import Star from "@lucide/astro/icons/star"
@@ -24,7 +26,7 @@ type Props = {
   logo: { label: string; href: string; src?: ImageMetadata }
   github: { href: string; label: string; stars: number }
   navigation: { label: string; href: string }[]
-  button?: { label: string; href: string }
+  button?: string
   labels: {
     navigation: string
     menu: string
@@ -84,14 +86,14 @@ const isCurrent = (href: string) => href === currentPath
             class="my-auto hidden h-4 lg:block"
           />
           <Button
-            as="a"
-            href={button.href}
             size="sm"
             variant="secondary"
             class="hidden lg:inline-flex"
+            data-try-editor
+            hidden
           >
-            <SquarePen data-icon="inline-start" />
-            {button.label}
+            <SquarePen data-icon="inline-start" aria-hidden="true" />
+            <span data-try-label>{button}</span>
           </Button>
         </>
       )}
@@ -111,7 +113,7 @@ const isCurrent = (href: string) => href === currentPath
           </DrawerHeader>
           <div class="flex flex-col gap-8 px-6 pt-4 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
             <nav aria-label={labels.menuTitle} class="flex flex-col gap-1">
-              {[...navigation, ...(button ? [button] : [])].map((item) => (
+              {navigation.map((item) => (
                 <a
                   data-slot="drawer-close"
                   href={item.href}
@@ -122,6 +124,18 @@ const isCurrent = (href: string) => href === currentPath
                 </a>
               ))}
             </nav>
+            {button && (
+              <Button
+                size="lg"
+                variant="secondary"
+                data-slot="drawer-close"
+                data-try-editor
+                hidden
+              >
+                <SquarePen data-icon="inline-start" aria-hidden="true" />
+                <span data-try-label>{button}</span>
+              </Button>
+            )}
             <slot name="menu" />
           </div>
         </DrawerContent>
@@ -131,6 +145,14 @@ const isCurrent = (href: string) => href === currentPath
 </header>
 
 <script>
+  // The drawer is for narrow screens: it closes when the screen widens to lg.
+  matchMedia("(width >= 64rem)").addEventListener("change", ({ matches }) => {
+    if (matches)
+      document
+        .querySelector("[data-docs-menu]")
+        ?.dispatchEvent(new CustomEvent("drawer:close"))
+  })
+
   // The menu opens at the current page in the docs navigation.
   document.addEventListener("drawer:change", (event) => {
     const drawer = event.target

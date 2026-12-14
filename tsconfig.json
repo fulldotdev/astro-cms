@@ -4,7 +4,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@fulldotdev/cms": ["./editor/editor.ts"],
-      "@fulldotdev/cms/fields": ["./editor/fields.ts"]
+      "@fulldotdev/cms/toolbar": ["./editor/toolbar.ts"]
     }
   },
   // ** skips folders that start with a dot, such as src/pages/.well-known.

@@ -1,10 +1,8 @@
 ---
-import { getEntry } from "astro:content"
-import { fieldsFor } from "@fulldotdev/cms/fields"
-import MousePointerClick from "@lucide/astro/icons/mouse-pointer-click"
+import SquarePen from "@lucide/astro/icons/square-pen"
 
 import type { HomeSchema } from "@/schemas/pages/home"
-import { shopSchema } from "@/schemas/shop"
+import { getGlobal } from "@/lib/content"
 import Base from "@/layouts/base.astro"
 import { Button } from "@/components/ui/button"
 import { CodeBlockCopyButton } from "@/components/ui/code-block"
@@ -13,49 +11,46 @@ import { Section, SectionContainer } from "@/components/ui/section"
 import { Text } from "@/components/ui/text"
 import { Typography } from "@/components/ui/typography"
 import Clips from "@/components/elements/clips.astro"
-import Demo from "@/components/elements/demo.astro"
 
 interface Props {
   page: HomeSchema
 }
 const { page } = Astro.props
-const shop = await getEntry("shops", "workshop")
-if (!shop) throw new Error("Missing workshop entry")
-const [start] = page.buttons
+const { start } = page
+const { header } = await getGlobal(Astro.currentLocale)
 ---
 
 <Base page={page}>
-  <SectionContainer class="flex max-w-6xl flex-col items-center pt-12 text-center lg:px-6 lg:pt-20">
+  {/* Try the editor makes the title and description editable in place
+      (src/lib/try-editor.ts). The id keeps old links to #editor working. */}
+  <SectionContainer
+    id="editor"
+    class="flex max-w-4xl flex-col items-center pt-12 text-center lg:px-6 lg:pt-20"
+  >
     <Heading as="h1" size="xl" class="max-w-4xl">
       {page.title}
     </Heading>
-    <Text variant="lead" class="mt-5 max-w-2xl">
+    <Text variant="lead" class="mt-5 max-w-2xl" data-try-intro>
       {page.description}
     </Text>
     <div class="mt-8 flex flex-wrap justify-center gap-2">
-      {page.buttons.map((button, index) => (
-        <Button
-          as="a"
-          href={button.href}
-          size="lg"
-          variant={index === 0 ? "default" : "outline"}
-        >
-          {button.label}
-        </Button>
-      ))}
+      <Button as="a" href={start.href} size="lg">
+        {start.label}
+      </Button>
+      <Button
+        size="lg"
+        variant="outline"
+        aria-describedby="try-editor-hint"
+        data-try-editor
+        hidden
+      >
+        <SquarePen data-icon="inline-start" aria-hidden="true" />
+        <span data-try-label>{header.tryEditor}</span>
+      </Button>
     </div>
-    <p class="mt-12 flex items-center gap-2 text-sm text-muted-foreground">
-      <MousePointerClick class="size-4 shrink-0" aria-hidden="true" />
+    <Text id="try-editor-hint" variant="muted" class="mt-4">
       {page.hint}
-    </p>
-    <div class="mt-4 w-full">
-      <Demo
-        {...shop.data}
-        collection={shop.collection}
-        entryId={shop.id}
-        fields={fieldsFor(shopSchema, shop.data)}
-      />
-    </div>
+    </Text>
   </SectionContainer>
   <Section>
     <SectionContainer class="flex max-w-3xl flex-col items-center text-center lg:px-6">

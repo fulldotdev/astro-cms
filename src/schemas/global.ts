@@ -46,8 +46,7 @@ export const globalSchema = ({ image }: SchemaContext) =>
       .optional(),
     header: z.strictObject({
       navigation: linkSchema.array(),
-      // The first is the header's button, which the menu lists too.
-      buttons: linkSchema.array(),
+      tryEditor: z.string(),
     }),
     // Beside each guide from xl up, under its table of contents.
     docs: z

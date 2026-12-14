@@ -189,7 +189,7 @@ const jsonLd: Graph = {
         stars: repository.stargazers_count,
       }}
       navigation={navigation}
-      button={global.header.buttons[0]}
+      button={docs || "clips" in page ? global.header.tryEditor : undefined}
       labels={{
         navigation: global.labels.navigation,
         menu: global.labels.menu.label,
@@ -241,6 +241,8 @@ const jsonLd: Graph = {
 </Layout>
 
 <script>
+  import "@/lib/try-editor"
+
   // The page holds the docs navigation once, as on ui.full.dev: in the
   // sidebar from lg up, in the menu drawer below.
   const sidebar = document.querySelector("[data-docs-sidebar]")

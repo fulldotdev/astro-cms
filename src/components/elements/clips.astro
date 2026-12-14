@@ -30,11 +30,11 @@ interface Props {
 const { items, labels } = Astro.props
 ---
 
-<div data-clips class="flex flex-col items-center gap-6">
+<div data-clips class="relative flex flex-col items-center gap-6">
   <div
     role="tablist"
     aria-label={labels.tabs}
-    class="inline-flex gap-1 rounded-lg bg-muted p-1"
+    class="inline-flex gap-1 rounded-lg bg-muted p-1 max-sm:self-start"
   >
     {items.map((item, index) => (
       <button
@@ -58,7 +58,7 @@ const { items, labels } = Astro.props
       hidden={index !== 0}
       class="flex w-full flex-col gap-4"
     >
-      <div class="relative overflow-hidden rounded-xl border bg-muted">
+      <div class="overflow-hidden rounded-xl border bg-muted">
         <video
           data-src={item.src}
           data-poster={item.poster}
@@ -78,7 +78,7 @@ const { items, labels } = Astro.props
           aria-label={labels.play}
           variant="secondary"
           size="icon"
-          class="absolute top-3 right-3"
+          class="absolute top-0.5 right-0"
         >
           <Play class="group-data-playing/button:hidden" aria-hidden="true" />
           <Pause
@@ -98,16 +98,16 @@ const { items, labels } = Astro.props
           <p class="truncate border-b px-3 py-1.5 text-muted-foreground">
             {item.file}
           </p>
-          <div class="overflow-x-auto py-1.5">
+          <div class="py-1.5">
             <del class="flex gap-2 px-3 text-muted-foreground no-underline">
               <span aria-hidden="true">-</span>
               <span class="sr-only">{labels.removed}</span>
-              <span class="whitespace-pre">{item.before}</span>
+              <span class="wrap-anywhere">{item.before}</span>
             </del>
             <ins class="flex gap-2 bg-primary/10 px-3 text-foreground no-underline">
               <span aria-hidden="true">+</span>
               <span class="sr-only">{labels.added}</span>
-              <span class="whitespace-pre">{item.after}</span>
+              <span class="wrap-anywhere">{item.after}</span>
             </ins>
           </div>
         </div>

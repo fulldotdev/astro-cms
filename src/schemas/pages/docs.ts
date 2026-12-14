@@ -7,9 +7,8 @@ export const docsSchema = (ctx: SchemaContext) =>
   baseSchema(ctx).extend({
     // The name of the page in the docs navigation, search and pagination.
     label: z.string(),
-    // The group the navigation lists it under. Groups follow the order of
-    // their first page.
-    group: z.string(),
+    // A shared grouping key must stay identical across entries in edit mode.
+    group: z.string().meta({ readOnly: true }),
     order: z.number().int(),
   })
 

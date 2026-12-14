@@ -33,11 +33,14 @@ function make<K extends keyof HTMLElementTagNameMap>(
   return node
 }
 
-export function toolbar(options: {
-  github: boolean
-  save: () => void
-  reset: () => void
-}) {
+type Options = { reset: () => void } & (
+  | { github: boolean; save: () => void }
+  | { exit: () => void }
+)
+
+export function toolbar(options: Options) {
+  const demo = "exit" in options
+  const github = !demo && options.github
   const ns = "http://www.w3.org/2000/svg"
   const arrow = document.createElementNS(ns, "svg")
   arrow.setAttribute("viewBox", "0 0 24 24")
@@ -54,21 +57,25 @@ export function toolbar(options: {
     arrow
   )
   const reset = make("button", { type: "button", className: "reset" }, "Reset")
-  const save = make(
+  const primary = make(
     "button",
     { type: "button", className: "save" },
-    options.github ? "Save draft" : "Save changes"
+    demo ? "Exit" : github ? "Save draft" : "Save changes"
   )
-  reset.disabled = save.disabled = true
+  reset.disabled = true
+  primary.disabled = !demo
   reset.addEventListener("click", () => options.reset())
-  save.addEventListener("click", () => options.save())
+  primary.addEventListener("click", demo ? options.exit : options.save)
   const text = make("p", { className: "text" }, entry, message)
   const bar = make("div", { className: "bar", tabIndex: -1 }, text)
-  bar.append(link, reset, save)
+  bar.append(link, reset, primary)
   bar.setAttribute("role", "region")
   bar.setAttribute("aria-label", "Editor")
   message.setAttribute("role", "status")
-  save.setAttribute("aria-keyshortcuts", "Control+S Meta+S")
+  primary.setAttribute(
+    "aria-keyshortcuts",
+    demo ? "Escape" : "Control+S Meta+S"
+  )
   // Room below the page, so the bar never covers its last lines.
   const room = make("div", {})
   const resize = new ResizeObserver(() => {
@@ -77,11 +84,23 @@ export function toolbar(options: {
   resize.observe(bar)
   // Ctrl or Cmd S saves, instead of the browser's Save Page.
   function keys(event: KeyboardEvent) {
+    if (
+      demo &&
+      event.key === "Escape" &&
+      !event.isComposing &&
+      !event.defaultPrevented &&
+      !document.querySelector(
+        'dialog[open], [role="dialog"]:not([hidden],[data-closed]), [role="menu"]:not([hidden],[data-closed])'
+      )
+    ) {
+      options.exit()
+      return
+    }
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey)
       return
     if (event.key.toLowerCase() !== "s") return
     event.preventDefault()
-    if (!save.disabled) options.save()
+    if (!demo && !primary.disabled) options.save()
   }
   document.addEventListener("keydown", keys)
   const host = document.createElement("fulldev-cms-toolbar")
@@ -104,10 +123,10 @@ export function toolbar(options: {
       if (message.textContent !== state.message)
         message.textContent = state.message
       message.toggleAttribute("data-invalid", state.invalid)
-      save.disabled = !state.dirty || state.busy || state.invalid
+      primary.disabled = !demo && (!state.dirty || state.busy || state.invalid)
       reset.disabled = state.busy || !state.resettable
       const compare = state.compare ?? ""
-      link.hidden = !options.github || !compare.startsWith("https://")
+      link.hidden = !github || !compare.startsWith("https://")
       if (link.hidden) link.removeAttribute("href")
       else link.href = compare
       // A control that goes away leaves focus in the bar, not on the page.
