@@ -1,7 +1,7 @@
 ---
 type: docs
-title: "How to edit Astro Content Collections inline"
-description: "Add Fulldev CMS to Astro 7, edit a Markdown entry on localhost and check the change in Git. Your existing Zod schema sets the field limits."
+title: "Edit Astro Content Collections inline"
+description: "Add Fulldev CMS to Astro 7, edit a heading on localhost and see the change in your Markdown or JSON file."
 label: Get started
 group: Setup
 order: 1
@@ -9,9 +9,12 @@ order: 1
 
 ## Install the private preview
 
-Use an Astro 7 project with a local [Content Collection](https://docs.astro.build/en/guides/content-collections/), a Zod schema and a page that renders one of its entries. If you have those, keep your current components and content files.
+Already have a local [Astro Content Collection](https://docs.astro.build/en/guides/content-collections/) with a Zod schema and a `glob()` loader? Keep your files and components. Otherwise, use the [workshop example](#try-it-with-a-new-collection) below.
 
-This preview requires access to the private Fulldev CMS repository. With Node 24 and [Vite+](https://viteplus.dev/), run `vp install --frozen-lockfile` and `vp exec tsc -p editor` from that repository. In your site's directory, run `vp add file:../astro-cms/editor`, adjusting the path to your checkout. The package is not on npm yet.
+The package is private and not on npm yet. You can [try the demo](/#editor) without access. If you have the repository, use Node 24 and [Vite+](https://viteplus.dev/).
+
+1. In the CMS checkout, run `vp install --frozen-lockfile` and `vp exec tsc -p editor`.
+2. In your Astro project, run `vp add file:../astro-cms/editor`. Adjust the path to your checkout.
 
 ## Add the Astro CMS integration
 
@@ -28,13 +31,11 @@ export default defineConfig({
 
 ## Edit an existing page
 
-1. Start `astro dev` locally. Open the page on localhost and append `?edit` to the URL, for example `http://localhost:4321/workshop/?edit`.
-2. Click an outlined heading. Type a new title and choose **Save changes**. The integration checks the complete entry against your Astro schema.
-3. Run `git diff` in your project. For a Markdown entry, only the edited frontmatter values should change. Open the page without `?edit` to see the result.
+1. Run `astro dev` and open a page on localhost with `?edit`, for example `http://localhost:4321/workshop/?edit`.
+2. Click an outlined heading and type. Choose **Reset** to undo or **Save changes** to write the entry. Wait for **Saved locally** after Astro refreshes.
+3. Run `git diff` to review the change. You decide when to commit and push.
 
-The default save writes directly to your local file. You decide when to commit and push. You can also [save a draft to GitHub](/docs/github/) on a separate branch.
-
-Astro refreshes the page after a local save. Wait for **Saved locally** on the refreshed page before starting another edit. **Reset** restores the entry before you save. After a local save, use your usual Git workflow to review or undo it. Finish one entry before starting another. The production build includes no editor or local write route.
+Save one entry at a time. The editor checks the whole entry against your schema. To create a branch instead of writing to disk, [enable GitHub drafts](/docs/github/).
 
 ## Try it with a new collection
 
@@ -86,6 +87,10 @@ if (!shop) throw new Error("Missing workshop")
 </html>
 ```
 
-Open `/workshop/?edit`, change “Saturday” to “Sunday” and choose **Save changes**. Run `git diff -- src/content/shops/workshop.md` if Git already tracks the file. For a new file, open it in your editor. The first field now reads `title: "Sunday pickup"`. The booking reminder below the frontmatter stays the same.
+Open `/workshop/?edit`, change “Saturday” to “Sunday” and save. In `workshop.md` you'll see `title: "Sunday pickup"`. The booking reminder stays the same. Next, [add a choice of images](/docs/fields/#choose-an-image).
 
-Next, [add a choice of images](/docs/fields/) or [try the workshop demo](/#editor) in your browser.
+## If an edit fails
+
+- **No outline or 403**. Restart `astro dev` and open the local HTTP address directly. Check that the [field is editable](/docs/fields/).
+- **409**. Copy your edits before reloading. The source or session changed. For [GitHub drafts](/docs/github/), sync the entry with the base branch first.
+- **413 or 422**. Keep the edit under 64 KiB. Check the full entry against the schema and use single-line values without YAML anchors or block scalars.

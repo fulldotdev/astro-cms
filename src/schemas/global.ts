@@ -15,6 +15,8 @@ export const globalSchema = ({ image }: SchemaContext) =>
       navigation: z.string(),
       // The docs navigation in the sidebar and the menu.
       documentation: z.string(),
+      github: z.string(),
+      privateGithub: z.string(),
       theme: z.string(),
       search: z.strictObject({ label: z.string(), empty: z.string() }),
       menu: z.strictObject({

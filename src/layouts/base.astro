@@ -14,6 +14,7 @@ import {
   locales,
 } from "@/lib/content"
 import { getDocs, getSearchItems, groupDocs } from "@/lib/docs"
+import { github, githubRepo } from "@/lib/github"
 import { ogImage } from "@/lib/og"
 import {
   getWebPageId,
@@ -78,6 +79,7 @@ const languages = await Promise.all(
 )
 // The guides for the docs navigation and search.
 const guides = await getDocs()
+const repository = await github
 const docsNavigation = groupDocs(guides)
 const searchGroups = await getSearchItems(guides)
 const navigation = [
@@ -179,6 +181,13 @@ const jsonLd: Graph = {
     </a>
     <DocsHeader
       logo={global.logo}
+      github={{
+        href: `https://github.com/${githubRepo}`,
+        label: repository.private
+          ? global.labels.privateGithub
+          : global.labels.github,
+        stars: repository.stargazers_count,
+      }}
       navigation={navigation}
       button={global.header.buttons[0]}
       labels={{

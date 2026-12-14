@@ -6,6 +6,8 @@
     "skipToContent": "Skip to content",
     "navigation": "Main navigation",
     "documentation": "Documentation",
+    "github": "View Fulldev CMS on GitHub",
+    "privateGithub": "View Fulldev CMS on GitHub (private repository, access required)",
     "theme": "Toggle theme",
     "search": {
       "label": "Search documentation...",
@@ -29,14 +31,6 @@
         "href": "/docs/"
       },
       {
-        "label": "GitHub setup",
-        "href": "/docs/github/"
-      },
-      {
-        "label": "Hosting",
-        "href": "/docs/hosting/"
-      },
-      {
         "label": "Fulldev UI",
         "href": "https://ui.full.dev/"
       }
@@ -50,7 +44,7 @@
   },
   "docs": {
     "callout": {
-      "description": "Need a shared preview? Give each editor a Fulldev account and choose which parts of the site they can change.",
+      "description": "Give your team a shared preview and choose who can edit each section.",
       "button": {
         "label": "Explore the Fulldev app",
         "href": "https://full.dev/en/apps/cms/"

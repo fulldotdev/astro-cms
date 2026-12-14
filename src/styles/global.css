@@ -264,6 +264,14 @@
     font-size: var(--text-sm);
   }
 
+  @media (width < 40rem) {
+    article.typeset pre.astro-code:not(.docs-code-block > pre) {
+      font-size: var(--text-xs);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+
   .dark article pre.astro-code:not(.docs-code-block > pre),
   .dark
     article

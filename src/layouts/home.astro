@@ -1,17 +1,18 @@
 ---
 import { getEntry } from "astro:content"
 import { fieldsFor } from "@fulldotdev/cms/fields"
-import ArrowRight from "@lucide/astro/icons/arrow-right"
+import MousePointerClick from "@lucide/astro/icons/mouse-pointer-click"
 
 import type { HomeSchema } from "@/schemas/pages/home"
 import { shopSchema } from "@/schemas/shop"
-import { getDocs } from "@/lib/docs"
 import Base from "@/layouts/base.astro"
 import { Button } from "@/components/ui/button"
+import { CodeBlockCopyButton } from "@/components/ui/code-block"
 import { Heading } from "@/components/ui/heading"
 import { Section, SectionContainer } from "@/components/ui/section"
 import { Text } from "@/components/ui/text"
 import { Typography } from "@/components/ui/typography"
+import Clips from "@/components/elements/clips.astro"
 import Demo from "@/components/elements/demo.astro"
 
 interface Props {
@@ -20,66 +21,92 @@ interface Props {
 const { page } = Astro.props
 const shop = await getEntry("shops", "workshop")
 if (!shop) throw new Error("Missing workshop entry")
-const docs = await getDocs()
+const [start] = page.buttons
 ---
 
 <Base page={page}>
-  <div class="flex flex-col pb-8">
-    <SectionContainer class="flex max-w-6xl flex-col items-center pt-16 pb-8 text-center lg:px-6 lg:pt-24">
-      <Heading as="h1" size="xl" class="max-w-4xl">
-        {page.title}
+  <SectionContainer class="flex max-w-6xl flex-col items-center pt-12 text-center lg:px-6 lg:pt-20">
+    <Heading as="h1" size="xl" class="max-w-4xl">
+      {page.title}
+    </Heading>
+    <Text variant="lead" class="mt-5 max-w-2xl">
+      {page.description}
+    </Text>
+    <div class="mt-8 flex flex-wrap justify-center gap-2">
+      {page.buttons.map((button, index) => (
+        <Button
+          as="a"
+          href={button.href}
+          size="lg"
+          variant={index === 0 ? "default" : "outline"}
+        >
+          {button.label}
+        </Button>
+      ))}
+    </div>
+    <p class="mt-12 flex items-center gap-2 text-sm text-muted-foreground">
+      <MousePointerClick class="size-4 shrink-0" aria-hidden="true" />
+      {page.hint}
+    </p>
+    <div class="mt-4 w-full">
+      <Demo
+        {...shop.data}
+        collection={shop.collection}
+        entryId={shop.id}
+        fields={fieldsFor(shopSchema, shop.data)}
+      />
+    </div>
+  </SectionContainer>
+  <Section>
+    <SectionContainer class="flex max-w-3xl flex-col items-center text-center lg:px-6">
+      <Heading as="h2" class="max-w-2xl">
+        {page.clips.title}
       </Heading>
-      <Text variant="lead" class="mt-6 max-w-2xl">
-        {page.description}
+      <Text variant="lead" class="mt-4 max-w-2xl">
+        {page.clips.description}
       </Text>
-      <div class="mt-8 flex flex-wrap justify-center gap-2">
-        {page.buttons.map((button, index) => (
-          <Button
-            as="a"
-            href={button.href}
-            size="lg"
-            variant={index === 0 ? "default" : "outline"}
-          >
-            {button.label}
-          </Button>
-        ))}
-      </div>
-      <div class="mt-14 w-full">
-        <Demo
-          {...shop.data}
-          collection={shop.collection}
-          entryId={shop.id}
-          fields={fieldsFor(shopSchema, shop.data)}
+      <div class="mt-10 w-full">
+        <Clips
+          items={page.clips.items}
+          labels={{
+            tabs: "Screen recordings",
+            play: "Play recording",
+            pause: "Pause recording",
+            removed: "Removed",
+            added: "Added",
+          }}
         />
       </div>
     </SectionContainer>
-    <Section>
-      <SectionContainer class="flex max-w-6xl flex-col gap-10 lg:px-6">
-        <Typography class="max-w-2xl">
+    <SectionContainer class="max-w-3xl lg:px-6">
+      <div class="rounded-xl border bg-card p-6 sm:p-8">
+        <Typography as="article" id="setup">
           <slot />
         </Typography>
-        <ul class="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {docs.map((doc) => (
-            <li class="bg-background">
-              <a
-                href={doc.href}
-                class="group flex h-full flex-col gap-1.5 p-5 transition-colors hover:bg-muted/50"
-              >
-                <span class="text-xs font-medium text-muted-foreground">
-                  {doc.group}
-                </span>
-                <span class="flex items-center justify-between gap-3 font-medium">
-                  {doc.label}
-                  <ArrowRight class="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                </span>
-                <span class="text-sm leading-6 text-pretty text-muted-foreground">
-                  {doc.description}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </SectionContainer>
-    </Section>
-  </div>
+        <div id="config-example" hidden class="relative">
+          <CodeBlockCopyButton
+            value=""
+            copyLabel="Copy code"
+            class="absolute top-2 right-2"
+          />
+        </div>
+        <Button as="a" href={start.href} size="lg" class="mt-8">
+          {start.label}
+        </Button>
+      </div>
+    </SectionContainer>
+  </Section>
 </Base>
+
+<script>
+  // Keep the copyable example and the Markdown export in sync.
+  const code = document.querySelector("#setup pre")
+  const example = document.getElementById("config-example")
+  const copy = example?.querySelector("button")
+  if (code && example && copy) {
+    copy.dataset.copyValue = code.textContent.trim()
+    code.before(example)
+    example.prepend(code)
+    example.hidden = false
+  }
+</script>

@@ -74,11 +74,11 @@ const choiceNames: Record<string, string> = Object.fromEntries(
     </p>
     <div class="ml-auto flex items-center gap-1.5">
       <Button data-revert-all disabled variant="ghost" size="sm">
-        <RotateCcw data-icon="inline-start" />
+        <RotateCcw data-icon="inline-start" class="max-sm:hidden" />
         Reset
       </Button>
       <Button data-save disabled size="sm" aria-describedby="editor-draft">
-        <Save data-icon="inline-start" />
+        <Save data-icon="inline-start" class="max-sm:hidden" />
         Save draft
       </Button>
     </div>
@@ -141,13 +141,15 @@ const choiceNames: Record<string, string> = Object.fromEntries(
     </div>
   </div>
   <div class="flex flex-col gap-3 border-t bg-muted/40 px-3 py-4 sm:px-4">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+    <div
+      data-summary
+      data-empty
+      class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 data-empty:sr-only"
+    >
       <p id="editor-changes" class="text-sm font-medium">
         Changes
       </p>
-      <p role="status" data-status class="text-sm text-muted-foreground">
-        Click the outlined text or Change image to edit this entry.
-      </p>
+      <p role="status" data-status class="text-sm text-muted-foreground"></p>
     </div>
     <ul
       data-changes
@@ -161,8 +163,7 @@ const choiceNames: Record<string, string> = Object.fromEntries(
         data-draft-note
         class="min-w-0 flex-1 basis-56 text-sm text-pretty text-muted-foreground"
       >
-        Save draft keeps your changes in this browser tab until you close it.
-        Nothing is sent.
+        Demo drafts stay in this tab until you close it.
       </p>
       <div class="flex flex-wrap gap-1.5">
         <Button data-restore hidden variant="outline" size="sm">
@@ -224,7 +225,8 @@ const choiceNames: Record<string, string> = Object.fromEntries(
     const note = find("[data-draft-note]")
     const list = find("[data-changes]")
     const template = find<HTMLTemplateElement>("[data-change-template]")
-    const hint = status.textContent!.trim()
+    const summary = find("[data-summary]")
+    const draftNote = note.textContent!.trim()
     const time = new Intl.DateTimeFormat("en", { timeStyle: "short" })
 
     const label = (key: string) => key.charAt(0).toUpperCase() + key.slice(1)
@@ -409,7 +411,7 @@ const choiceNames: Record<string, string> = Object.fromEntries(
         ? "This browser blocks storage here, so the draft cannot be saved."
         : saved
           ? `Draft saved in this browser tab at ${time.format(saved.savedAt)}.${kept ? "" : " Restore it to go back to that version."}`
-          : "Save draft keeps your changes in this browser tab until you close it. Nothing is sent."
+          : draftNote
       const count = `${changed.length} ${changed.length === 1 ? "change" : "changes"}`
       status.textContent =
         notice ||
@@ -418,7 +420,8 @@ const choiceNames: Record<string, string> = Object.fromEntries(
           ? `${count}, ${kept ? "saved in this browser tab" : "not saved"}.`
           : saved
             ? "No changes. Your saved draft is below."
-            : hint)
+            : "")
+      summary.toggleAttribute("data-empty", !status.textContent)
     }
 
     for (const key of keys)

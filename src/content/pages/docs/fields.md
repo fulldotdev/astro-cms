@@ -1,7 +1,7 @@
 ---
 type: docs
-title: "Astro Content Collections schemas and editable fields"
-description: "Use Zod to set text limits, protect read-only fields and offer image choices. See which Markdown and JSON values you can edit on an Astro page."
+title: "Fields and images in Astro collections"
+description: "Use your Zod schema to set text limits, protect read-only fields and offer a choice of images."
 label: Fields and images
 group: Setup
 order: 2
@@ -9,17 +9,15 @@ order: 2
 
 ## How the editor finds a field
 
-On a local `?edit` page, Fulldev CMS follows entries from `getEntry`, `getCollection` and `getEntries`. The collection supplies the schema. Astro supplies the source file. Each directly rendered value keeps its connection to the entry, even if another entry uses the same words.
+Use `glob()` with one Markdown or JSON file per entry under `src/content/` or `content/`. On a local `?edit` page, the editor traces values from `getEntry`, `getCollection` and `getEntries` back to that file.
 
-Use the built-in `glob()` loader with one Markdown or JSON file per entry under `src/content/` or `content/`. Define the schema in your site's content config. On save, the editor checks the original value and runs the proposed entry through the schema, including custom validation.
+## Make text editable
 
-## Edit Markdown frontmatter and nested JSON fields
-
-Render an existing single-line string as the only text inside an element. It can come from an object or an item in an array.
+Render a single-line string from Markdown frontmatter or JSON on its own. Nested objects and arrays work too.
 
 ```astro
 <h1>{shop.data.title}</h1>
-<p>{shop.data.hours.saturday}</p>
+<p>{shop.data.description}</p>
 ```
 
 Set text limits in Zod, for example `z.string().min(1).max(80)`. For text you want to keep fixed, use `z.string().readonly()`. The editor uses the first matching element for each field. It skips links, buttons, identifiers, formatted text and headings that mix multiple values. If a heading contains an icon, put the text in a separate `span`.
@@ -46,6 +44,6 @@ Add `image: /city-bike.svg` to the workshop frontmatter and render the image bel
 
 **Change image** cycles through the paths in the schema. Choose images that share an accurate description.
 
-## What stays in your project
+## Limits
 
-This version edits existing plain text and approved image paths. Use your usual tools for Markdown bodies, rich text, adding or reordering entries, uploads, `picture`, `srcset`, Astro's optimized images and remote loaders. Keep routing, styling and other program logic separate from the text visitors read.
+The editor only changes existing values. Markdown bodies, rich text, uploads, optimized images, `picture`, `srcset` and remote loaders stay read-only.

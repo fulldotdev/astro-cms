@@ -1,24 +1,37 @@
 ---
 type: home
 title: "An Astro CMS for inline editing"
-description: "Click a heading to edit it on the page. Fulldev CMS reads your Astro Content Collections schema and saves changes to Markdown or JSON in your local repo."
+description: "Edit Astro Content Collections directly on the page. Fulldev CMS reads your schema and saves changes to local Markdown or JSON files."
 buttons:
   - label: Get started
     href: /docs/
-  - label: Compare hosting
-    href: /docs/hosting/
+hint: "Try the browser demo. Change “Saturday” to “Sunday” in the title."
+clips:
+  title: See what changes in your repo
+  description: "In the local editor, click Save changes to update your source file. Each recording shows one edit to the workshop’s Markdown."
+  items:
+    - label: Edit text
+      description: "Change Saturday to Sunday and click Save changes. Astro reloads the page with the new title."
+      src: /videos/edit-text.mp4
+      poster: /videos/edit-text.webp
+      file: src/content/shops/workshop.md
+      before: "title: Saturday pickup"
+      after: 'title: "Sunday pickup"'
+    - label: Change image
+      description: "Switch to the touring bike and save. The collection schema defines which images you can choose."
+      src: /videos/change-image.mp4
+      poster: /videos/change-image.webp
+      file: src/content/shops/workshop.md
+      before: "image: /city-bike.svg"
+      after: 'image: "/touring-bike.svg"'
 seo:
   title: Astro CMS for inline editing | Fulldev
   description: "Edit Astro Content Collections directly on the page. Try the visual editor, use your existing schema and save locally or to a GitHub branch."
 ---
 
-## Try the visual editor
+## Add it to your Astro site
 
-Change “Saturday pickup” to “Sunday pickup” above, then select **Change image**. Both fields belong to the `workshop` entry in the `shops` collection. Its [Astro schema](/docs/fields/) limits the title to 80 characters and offers two images. **Save draft** keeps this example in your browser tab.
-
-## Add the CMS to your Astro site
-
-With the [private preview package](/docs/) installed, add one integration to your Astro config. Keep your existing components and Content Collections.
+Install the private preview and add one integration. Your pages, components and Content Collections stay as they are.
 
 ```ts
 // astro.config.mjs
@@ -30,10 +43,6 @@ export default defineConfig({
 })
 ```
 
-Run `astro dev` and open a page on localhost with `?edit`. Click an outlined field and type. The editor checks the full entry against its schema before saving. It supports text in Markdown frontmatter and JSON, including nested fields. The Markdown body stays untouched.
+Run `astro dev` and add `?edit` to a page's URL. Your [collection schema](/docs/fields/) sets text limits and image choices. The editor stays out of production.
 
-## Where do edits go?
-
-**Save changes** writes to the file in your local repository. Review the change with `git diff` and commit it when you're ready. In [GitHub mode](/docs/github/), **Save draft** creates a commit on a separate branch for review.
-
-For client teams, [the Fulldev app](https://full.dev/en/apps/cms/) provides individual accounts, a shared preview and checks before publication. [Compare local editing and the managed CMS](/docs/hosting/).
+Commit locally when you're ready or [save a GitHub draft](/docs/github/). For team sign-in and shared previews, use [the Fulldev app](https://full.dev/en/apps/cms/).

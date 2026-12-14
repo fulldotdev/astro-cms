@@ -21,7 +21,7 @@ Primary is Blue 700 in light and Blue 600 in dark, one step lighter so focus rin
 
 ## Docs layout and motion
 
-- **Chrome.** The header, docs navigation and search copy those of ui.full.dev (`fulldotdev/ui` `src/components/docs-*.astro`) in `src/components/elements/docs-*.astro`; keep them in step. A sticky translucent header, 56px and 64px from `lg`, with the blue logo tile and the "Fulldev CMS" wordmark, the navigation as ghost buttons, search on ⌘K or Ctrl K, the theme toggle and Try the editor. Below `lg` the menu is a drawer from the bottom with the navigation and, on a guide, the docs navigation. ui.full.dev's GitHub stars, framework switcher, presets and Create stay out.
+- **Chrome.** Keep the sticky header, docs navigation and search in step with [Fulldev UI](https://ui.full.dev/). The GitHub link shows the CMS repository's stars beside search and the theme toggle. On narrow phones the wordmark shortens to CMS to keep that link visible. Below `lg` the menu opens a drawer with the navigation and, on a guide, the docs navigation.
 - **Search.** Finds each guide by its label and title, and each of its sections by name.
 - **Guides.** A 16.5rem sidebar with the guides under the `group` of their frontmatter, then Fulldev UI's `doc-1` block: Copy Markdown, Open in, the table of contents and the managed CMS callout from `xl`, and pagination by label. Code blocks use Shiki's GitHub high-contrast light and GitHub dark default themes, with Doc1's copy button. Guides have no footer, as on ui.full.dev; the homepage and 404 keep the footer.
 - **Motion.** Motion follows the pointer or the scroll: buttons change colour, cards lift, arrows nudge, a logo band runs. No reveal on scroll, which feels slow and lowers contrast while Scan measures, and no lifting buttons. All of it stops for reduced motion.
@@ -48,6 +48,6 @@ Installed Fulldev UI items stay unchanged. When a site must edit one before the 
 
 ## Fulldev CMS
 
-Use the blue Fulldev logo, Geist and the shared documentation layout. The homepage centres its title and buttons above the editable example, as ui.full.dev centres its hero above real blocks, then lists the guides.
+Use the blue Fulldev logo, Geist and the shared documentation layout. Centre the homepage title and one Get started action above the editable example. Follow it with two silent recordings of the local editor in one player. Pair each recording with the line it changes. Play them once in view, with manual playback for reduced motion and data saving. Finish with the Astro configuration.
 
 The demo uses the workshop Content Collection entry in a browser frame at `localhost:4321/workshop/?edit`. The entry name, text limits and available images come from Astro. The editable text has dashed primary outlines that turn solid on focus. A list below the page shows each change in words and lets visitors revert it. The draft stays in the current tab. The illustration is local, with the same description in both colorways.
