@@ -12,17 +12,18 @@ Put `data-cms="title"` on the element that contains the text only. If your headi
 
 ## Images
 
-Place two approved images in `public/`. In the [starter example](/docs/), add this inside the article.
+Copy [city-bike.svg](/city-bike.svg) and [touring-bike.svg](/touring-bike.svg) into `public/`, or supply two approved images with those names. In the [starter example](/docs/), add this inside the article.
 
 ```astro
 <img data-cms="image" src={shop.data.image}
-  width="720" height="280" alt="Side view of a city bicycle" />
+  width="720" height="280" style="max-width: 100%; height: auto"
+  alt="Side view of a city bicycle" />
 ```
 
 Pass the choices alongside `onChange` in the options to `edit`.
 
 ```ts
-images: { image: ["/city-bike.svg", "/touring-bike.svg"] }
+images: { image: ["/city-bike.svg", "/touring-bike.svg"] },
 ```
 
 Add the same list as `image` in the server’s `fields` object. Choose images with the same meaning so the alt text stays accurate. The editor adds a **Change image** button. Style it with `[data-cms-change]`. It cycles through existing files. Uploads and responsive sources such as `srcset` are outside this first version.

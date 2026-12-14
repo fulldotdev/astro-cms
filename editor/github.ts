@@ -7,6 +7,10 @@ type Config = {
   base: string
   path: string
   fields: Record<string, number | readonly string[]>
+  onGitHubError?: (failure: {
+    operation: string
+    status: number | null
+  }) => void
   // Must verify the session's access to this document. Return the user's
   // GitHub token, or null when the user isn't allowed to edit.
   authorize: (request: Request) => Promise<string | null>
@@ -29,8 +33,18 @@ export async function createDraft(
   config: Config
 ): Promise<Response> {
   if (request.method !== "POST") return failure(405)
+  const origin = URL.parse(config.origin)
+  if (
+    !origin ||
+    !["http:", "https:"].includes(origin.protocol) ||
+    origin.origin !== config.origin
+  )
+    return failure(500)
   if (request.headers.get("origin") !== config.origin) return failure(403)
-  if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
+  if (
+    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  )
     return failure(415)
   const { repository, base, path, fields } = config
   if (
@@ -92,7 +106,14 @@ export async function createDraft(
   }
   if (keys.every((key) => before[key] === after[key])) return failure(422)
 
+  let operation = ""
+  let status: number | null = null
   async function github(route: string, body?: object) {
+    operation = route
+      .split("/")
+      .slice(0, route.startsWith("git/") ? 2 : 1)
+      .join("/")
+    status = null
     const res = await fetch(
       `https://api.github.com/repos/${repository}/${route}`,
       {
@@ -107,6 +128,7 @@ export async function createDraft(
         body: body ? JSON.stringify(body) : undefined,
       }
     )
+    status = res.status
     if (!res.ok) throw new Error("GitHub draft request failed")
     return res.json()
   }
@@ -160,6 +182,7 @@ export async function createDraft(
       { status: 201, headers: { "Cache-Control": "no-store" } }
     )
   } catch {
+    config.onGitHubError?.({ operation, status })
     return failure(502)
   }
 }

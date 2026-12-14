@@ -34,7 +34,7 @@ export const collections = { shops }
 
 ## Mark the text
 
-Use this in a private editing route or a local test page. Leave the script off the public page. This example only edits the browser copy.
+Try this locally in `src/pages/edit.astro`. Leave the script off the public page. This example only edits the browser copy. Before deploying, [protect the editing page with your session](/docs/github/#protect-the-editing-page).
 
 ```astro
 ---
@@ -58,6 +58,6 @@ if (!shop) throw new Error("Missing workshop entry")
 </script>
 ```
 
-Run `npm run dev` and edit the heading. The JSON should change immediately. Reloading restores the original file. Follow [GitHub drafts](/docs/github/) to save to a branch.
+Run `npm run dev`, open `/edit` and edit the heading. The JSON should change immediately. Reloading restores the original file. Follow [GitHub drafts](/docs/github/) to save to a branch.
 
 [Try the live example](/#editor) · [Astro Content Collections](https://docs.astro.build/en/guides/content-collections/)

@@ -12,11 +12,10 @@ export function edit(root: HTMLElement, options: Options) {
   const original: Values = Object.create(null)
   const lifecycle = new AbortController()
   const settings = { signal: lifecycle.signal }
+  const singleLine = (text: string) =>
+    text.replace(/\u00a0/g, " ").replace(/[\r\n]+/g, " ")
   const readText = (field: HTMLElement) =>
-    (field.textContent ?? "")
-      .replace(/\u00a0/g, " ")
-      .replace(/[\r\n]+/g, " ")
-      .trim()
+    singleLine(field.textContent ?? "").trim()
   const snapshot = () =>
     Object.fromEntries(
       fields.map((field) => [
@@ -39,11 +38,12 @@ export function edit(root: HTMLElement, options: Options) {
       const src = field.getAttribute("src")
       if (
         !choices ||
+        new Set(choices).size < 2 ||
         !src ||
         !choices.includes(src) ||
         field.hasAttribute("srcset")
       )
-        throw new Error("Use a single image source from the list of choices.")
+        throw new Error("Use one source from at least two image choices.")
       original[key] = src
     } else original[key] = readText(field)
   }
@@ -54,6 +54,7 @@ export function edit(root: HTMLElement, options: Options) {
       const button = document.createElement("button")
       button.type = "button"
       button.textContent = "Change image"
+      button.setAttribute("aria-label", `Change image (${field.alt || key})`)
       button.dataset.cmsChange = key
       button.addEventListener(
         "click",
@@ -72,6 +73,24 @@ export function edit(root: HTMLElement, options: Options) {
       field.contentEditable = "plaintext-only"
       if (hint === null)
         field.setAttribute("aria-description", `Editable ${key}`)
+      field.addEventListener(
+        "paste",
+        (event) => {
+          const text = event.clipboardData?.getData("text/plain")
+          if (!text || text === singleLine(text)) return
+          event.preventDefault()
+          const selection = field.ownerDocument.getSelection()
+          if (!selection?.rangeCount) return
+          const range = selection.getRangeAt(0)
+          if (!field.contains(range.commonAncestorContainer)) return
+          range.deleteContents()
+          const pasted = field.ownerDocument.createTextNode(singleLine(text))
+          range.insertNode(pasted)
+          selection.collapse(pasted, pasted.length)
+          notify()
+        },
+        settings
+      )
       field.addEventListener(
         "beforeinput",
         (event) => {
@@ -122,12 +141,19 @@ export async function save(draft: Draft, endpoint = "/api/draft") {
     redirect: "error",
     mode: "same-origin",
   })
-  if (!result.ok)
+  if (!result.ok) {
+    const messages: Record<number, string> = {
+      403: "Check your sign-in and permission to edit this page.",
+      409: "This page has changed. Copy your edits before reloading.",
+      413: "This draft is too large. Shorten it before saving.",
+      422: "Check the text, image choices and allowed fields for this entry.",
+      502: "GitHub could not confirm the save. Check the branches before retrying.",
+    }
     throw new Error(
-      result.status === 409
-        ? "This page has changed. Reload before editing."
-        : "Draft not saved. Check your access and field values."
+      messages[result.status] ??
+        "Draft not saved. Check the server configuration."
     )
+  }
   const data = await result.json()
   return data as { compare: string }
 }

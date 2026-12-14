@@ -15,9 +15,9 @@ Check that the editing script ran on the preview route. Each `data-cms` name mus
 - **400 or 415**. Send JSON with `save` to the same origin. Check whether a proxy changes the request.
 - **403**. Confirm the editor is signed in, the session permits this document and the origin matches the configured value.
 - **409**. The deployed page and GitHub disagree. Copy your text, refresh the preview from the base branch and try again.
-- **413 or 422**. Send at most 64 KiB. Supply exactly the allowed fields, nonempty strings within their limits and approved image paths. Make a change before saving.
-- **500**. Check the server configuration. Choose a repository in `owner/name` form, a branch such as `main` or `release-1.0`, and an existing JSON file under `src/content/`.
-- **502**. Check GitHub access, the branch name, the path and the JSON syntax. Check for an existing draft before retrying after a network interruption.
+- **413 or 422**. Send at most 64 KiB. Supply exactly the allowed fields, nonempty strings within their limits and approved image paths. Make a change before saving. Check that the source is a valid JSON object.
+- **500**. Check the server configuration, including the exact origin without a trailing slash. Choose a repository in `owner/name` form, a branch such as `main` or `release-1.0`, and an existing JSON file under `src/content/`.
+- **502**. Check the server log from `onGitHubError`. A GitHub 401 or 403 can indicate an expired token or insufficient access, 404 can mean a missing repository, branch or path, and 429 indicates a rate limit. A null status means no response arrived. Check for an existing draft before retrying after a network interruption.
 
 ## The site still shows the old text
 

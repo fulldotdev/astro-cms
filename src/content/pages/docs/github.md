@@ -6,11 +6,33 @@ label: GitHub drafts
 order: 3
 ---
 
-## Connect your server
+## Who can save
 
-Use a Node 24 server route with a matching [Astro adapter](https://docs.astro.build/en/guides/on-demand-rendering/), or a same-origin function. Keep the editor behind your sign-in. Your session must verify who may edit this particular entry and supply that user’s GitHub token. The signed-in user must have access to review the repository and create pull requests. A GitHub App needs **Contents** read and write on the chosen repository. Keep the token on the server.
+Each editor in this example needs a GitHub account with write access to the site repository. They review the diff and open a pull request on GitHub. For a team that wants someone else to operate that workflow, see [managed editing](/docs/hosting/).
 
-In `src/pages/api/draft.ts`, replace the example origin and repository. Supply `locals.editor` from your own authenticated middleware and declare its type in `App.Locals`. If a session is missing or unauthorized, return `null`.
+Use Node 24 with an [Astro server adapter](https://docs.astro.build/en/guides/on-demand-rendering/). The editor uses your site's login. It does not provide sign-in.
+
+1. Install your GitHub App on the site repository with **Contents** read and write.
+2. Follow [GitHub's web application flow](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app). Verify the returned state, exchange the code on the server and keep the user access token in a server-side session. Refresh it before it expires.
+3. In [Astro middleware](https://docs.astro.build/en/guides/middleware/), look up the session on every request. Set `locals.editor` to `null` or an object with `githubToken: string` and `canEditWorkshop: boolean`. Declare that type in `App.Locals`. Decide access to this entry on the server. Never pass the session or token to a client script.
+
+## Protect the editing page
+
+In `src/pages/edit.astro`, put this in the [starter page](/docs/) frontmatter before reading the entry. Keep the public page static and free of editing controls.
+
+```ts
+export const prerender = false
+if (!Astro.locals.editor?.canEditWorkshop) {
+  return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } })
+}
+Astro.response.headers.set("Cache-Control", "private, no-store")
+```
+
+## Connect the save route
+
+The two examples below include the [image field](/docs/fields/). For a text-only page, remove the `image` line in `fields` and the `images` line in `edit`. The server requires exactly the marked fields, including unchanged ones.
+
+In `src/pages/api/draft.ts`, replace the example origin and repository. Check the session again, even if the editing page already checked it.
 
 ```ts
 import type { APIRoute } from "astro"
@@ -23,7 +45,14 @@ export const POST: APIRoute = ({ request, locals }) =>
     repository: "owner/shop",
     base: "main",
     path: "src/content/shops/workshop.json",
-    fields: { title: 80, description: 240 },
+    fields: {
+      title: 80,
+      description: 240,
+      image: ["/city-bike.svg", "/touring-bike.svg"],
+    },
+    onGitHubError: ({ operation, status }) => {
+      console.error("GitHub draft failed", operation, status)
+    },
     authorize: async () => {
       const user = locals.editor
       return user?.canEditWorkshop ? user.githubToken : null
@@ -31,47 +60,64 @@ export const POST: APIRoute = ({ request, locals }) =>
   })
 ```
 
-The server chooses the repository, base, path and allowed fields. Use an existing JSON file under `src/content/`. Use letters, digits, underscores or hyphens for folder names and file stems. Keep these values outside the request body. Configure the exact preview origin, without a trailing slash. If your host adds a trailing slash to API routes, call `save(draft, "/api/draft/")` directly. A redirect is rejected.
+The server chooses the repository, base, path and allowed fields. Use an existing JSON file under `src/content/`. Use letters, digits, underscores or hyphens for folder names and file stems. Configure the exact preview origin without a trailing slash. If your host adds a trailing slash to API routes, call `save(draft, "/api/draft/")` directly. A redirect is rejected.
 
 ## Save from the page
 
-Replace the script in [Get started](/docs/) with this button, status and script. The GitHub route requires all marked fields, including unchanged ones.
+Replace the starter's `<pre>` and script with this button, status, link and script. The link keeps pointing to the last saved branch while you work on the next change.
 
 ```astro
 <button type="button" id="save" disabled>Save draft</button>
 <p role="status" id="status"></p>
-<a id="compare" hidden>Review on GitHub</a>
+<a id="compare" hidden>Review last draft on GitHub</a>
 <script>
   import { edit, save, type Draft } from "@fulldotdev/cms"
   const button = document.querySelector<HTMLButtonElement>("#save")!
   const link = document.querySelector<HTMLAnchorElement>("#compare")!
   const status = document.querySelector("#status")!
   let draft: Draft
+  let saved: Draft | undefined
   let pending = false
-  const unchanged = (value: Draft) => Object.keys(value.after)
-    .every(key => value.after[key] === value.before[key])
+
+  function update(error?: string) {
+    const matches = (values: Draft["after"]) => Object.keys(draft.after)
+      .every(key => draft.after[key] === values[key])
+    const original = matches(draft.before)
+    const current = saved && matches(saved.after)
+    const { title, description } = draft.after
+    const invalid = !title || title.length > 80
+      ? "Use 1 to 80 characters for the title."
+      : !description || description.length > 240
+      ? "Use 1 to 240 characters for the description." : ""
+    button.disabled = pending || original || !!current || !!invalid
+    status.textContent = error || invalid || (pending ? "Saving…"
+      : current ? "Draft saved."
+      : original ? (saved ? "Showing the original page." : "")
+      : "Unsaved changes.")
+  }
+
   edit(document.querySelector<HTMLElement>("#shop")!, {
+    images: { image: ["/city-bike.svg", "/touring-bike.svg"] },
     onChange(value) {
       draft = value
-      link.hidden = true
-      button.disabled = pending || unchanged(value)
+      update()
     },
   })
   button.onclick = async () => {
-    pending = true
-    button.disabled = true
-    status.textContent = "Saving…"
     const sent = draft
+    pending = true
+    update()
+    let message: string | undefined
     try {
       const result = await save(sent)
+      saved = sent
       link.href = result.compare
       link.hidden = false
-      status.textContent = sent === draft ? "Draft saved." : "Earlier draft saved. Your latest changes are local."
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : "Save failed."
+      message = error instanceof Error ? error.message : "Save failed."
     } finally {
       pending = false
-      button.disabled = unchanged(draft) || (!link.hidden && sent === draft)
+      update(message)
     }
   }
 </script>
@@ -79,6 +125,22 @@ Replace the script in [Get started](/docs/) with this button, status and script.
 
 ## Review and publish
 
-Follow **Review on GitHub** and check the file diff. Open a pull request to request a deploy preview and run your project’s checks. Only merge the reviewed branch when the site is ready. Each save starts a separate proposal from the configured base.
+Follow **Review last draft on GitHub** and check the file diff. Open a pull request to request a deploy preview and run your project's checks. Only merge the reviewed branch when the site is ready. Each save starts a separate proposal from the configured base. Keep the comparison links you need. Close superseded pull requests and remove their draft branches in GitHub when your team is finished with them.
 
 A conflict means a field changed on the base since the page was built. Preserve your text, reload the latest preview and reapply the edit. [See how to recover a published change](/docs/publishing/).
+
+## More than one entry
+
+Use `src/pages/api/draft/[id].ts` and call `save(draft, "/api/draft/workshop")`. For example, inside `POST`, select a path from a server-owned list before calling `createDraft`.
+
+```ts
+const entries = new Map([
+  ["workshop", "src/content/shops/workshop.json"],
+  ["store", "src/content/shops/store.json"],
+])
+const id = params.id
+const path = id && entries.get(id)
+if (!id || !path) return new Response(null, { status: 404 })
+```
+
+Destructure `params` alongside `request` and `locals`. Pass `path` to `createDraft` and replace `canEditWorkshop` on **both** routes with a check for this entry, such as `user.editableIds.includes(id)` from your session. Use a separate field list for entries with a different schema.
