@@ -41,3 +41,7 @@ Each exception is also in `eslint.site.js`, the site's own part of the ESLint co
 ## Library gaps
 
 Installed Fulldev UI items stay unchanged. When a site must edit one before the fix is released in `fulldotdev/ui`, list the file, the change and the reason here, and undo it with the next update. The template edits none.
+
+## Fulldev CMS
+
+Use the blue Fulldev logo, Geist and the shared documentation layout. The homepage puts the editable example beside its explanation. Keep focus rings and dashed outlines visible on editable text. The illustration is local, with the same description in both colorways. The demo downloads JSON and never asks for account access. Guides use a searchable sidebar and a single reading column.

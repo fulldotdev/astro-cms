@@ -1,0 +1,133 @@
+export type Values = Record<string, string>
+export type Draft = { before: Values; after: Values }
+type Options = {
+  onChange: (draft: Draft) => void
+  images?: Record<string, readonly string[]>
+}
+
+// Opt in on a dedicated preview. Only text leaves and explicitly listed
+// image choices are editable. A published page need not ship this module.
+export function edit(root: HTMLElement, options: Options) {
+  const fields = [...root.querySelectorAll<HTMLElement>("[data-cms]")]
+  const original: Values = Object.create(null)
+  const lifecycle = new AbortController()
+  const settings = { signal: lifecycle.signal }
+  const readText = (field: HTMLElement) =>
+    (field.textContent ?? "")
+      .replace(/\u00a0/g, " ")
+      .replace(/[\r\n]+/g, " ")
+      .trim()
+  const snapshot = () =>
+    Object.fromEntries(
+      fields.map((field) => [
+        field.dataset.cms!,
+        field instanceof HTMLImageElement
+          ? field.getAttribute("src")!
+          : readText(field),
+      ])
+    )
+  function notify() {
+    options.onChange({ before: { ...original }, after: snapshot() })
+  }
+  const cleanup: (() => void)[] = []
+  for (const field of fields) {
+    const key = field.dataset.cms!
+    if (!key || Object.hasOwn(original, key) || field.children.length)
+      throw new Error("Use one text leaf or image per unique field.")
+    if (field instanceof HTMLImageElement) {
+      const choices = options.images?.[key]
+      const src = field.getAttribute("src")
+      if (
+        !choices ||
+        !src ||
+        !choices.includes(src) ||
+        field.hasAttribute("srcset")
+      )
+        throw new Error("Use a single image source from the list of choices.")
+      original[key] = src
+    } else original[key] = readText(field)
+  }
+  for (const field of fields) {
+    const key = field.dataset.cms!
+    if (field instanceof HTMLImageElement) {
+      const choices = options.images![key]
+      const button = document.createElement("button")
+      button.type = "button"
+      button.textContent = "Change image"
+      button.dataset.cmsChange = key
+      button.addEventListener(
+        "click",
+        () => {
+          const current = choices.indexOf(field.getAttribute("src")!)
+          field.setAttribute("src", choices[(current + 1) % choices.length])
+          notify()
+        },
+        settings
+      )
+      field.after(button)
+      cleanup.push(() => button.remove())
+    } else {
+      const editable = field.getAttribute("contenteditable")
+      const hint = field.getAttribute("aria-description")
+      field.contentEditable = "plaintext-only"
+      if (hint === null)
+        field.setAttribute("aria-description", `Editable ${key}`)
+      field.addEventListener(
+        "beforeinput",
+        (event) => {
+          if (
+            ["insertParagraph", "insertLineBreak", "insertFromDrop"].includes(
+              event.inputType
+            )
+          )
+            event.preventDefault()
+        },
+        settings
+      )
+      field.addEventListener("input", notify, settings)
+      cleanup.push(() => {
+        if (editable === null) field.removeAttribute("contenteditable")
+        else field.setAttribute("contenteditable", editable)
+        if (hint === null) field.removeAttribute("aria-description")
+      })
+    }
+  }
+  function reset() {
+    for (const field of fields) {
+      const value = original[field.dataset.cms!]
+      if (field instanceof HTMLImageElement) field.setAttribute("src", value)
+      else field.textContent = value
+    }
+    notify()
+  }
+  notify()
+  return {
+    reset,
+    destroy() {
+      lifecycle.abort()
+      for (const remove of cleanup) remove()
+    },
+  }
+}
+
+// The host supplies the authenticated session. No GitHub secret enters the browser.
+export async function save(draft: Draft, endpoint = "/api/draft") {
+  const url = new URL(endpoint, location.origin)
+  if (url.origin !== location.origin)
+    throw new Error("Use a same-origin draft route.")
+  const result = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(draft),
+    redirect: "error",
+    mode: "same-origin",
+  })
+  if (!result.ok)
+    throw new Error(
+      result.status === 409
+        ? "This page has changed. Reload before editing."
+        : "Draft not saved. Check your access and field values."
+    )
+  const data = await result.json()
+  return data as { compare: string }
+}

@@ -34,12 +34,222 @@ to = "https://eu.i.posthog.com/:splat"
 status = 200
 force = true
 
-# The 404 pages are content pages, so editors can change them. Add a rule
-# per locale, before the default one.
+# Preserve client dashboard links and the upload API on the former CMS host.
+[[redirects]]
+from = "/app"
+to = "https://app.full.dev/sites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/sites"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/sites/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/assistant"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/assistant/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/form"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/form/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/notifications"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/notifications/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/options"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/options/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/preview"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/preview/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/projects"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/app/*"
+to = "https://app.full.dev/sites/:splat"
+status = 301
+force = true
+
+[[redirects]]
+from = "/assistant"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/assistant/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/connect"
+to = "https://app.full.dev/sites/connect"
+status = 301
+force = true
+
+[[redirects]]
+from = "/connect/*"
+to = "https://app.full.dev/sites/connect/:splat"
+status = 301
+force = true
+
+[[redirects]]
+from = "/form"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/form/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/notifications"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/notifications/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/options"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/options/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/preview"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/preview/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/projects"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/projects/*"
+to = "https://app.full.dev/sites/projects/:splat"
+status = 301
+force = true
+
+[[redirects]]
+from = "/sites"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/sites/*"
+to = "https://app.full.dev/sites/websites"
+status = 301
+force = true
+
+[[redirects]]
+from = "/upload"
+to = "https://app.full.dev/sites/upload"
+status = 301
+force = true
+
+[[redirects]]
+from = "/upload/*"
+to = "https://app.full.dev/sites/upload/:splat"
+status = 301
+force = true
+
+[[redirects]]
+from = "/api/uploads/*"
+to = "https://app.full.dev/sites/api/uploads/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/en.md"
+to = "https://full.dev/en/apps/cms.md"
+status = 301
+force = true
+
 [[redirects]]
 from = "/en/*"
-to = "/en/404/"
-status = 404
+to = "https://full.dev/en/apps/cms/:splat"
+status = 301
+force = true
 
 [[redirects]]
 from = "/*"

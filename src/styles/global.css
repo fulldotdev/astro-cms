@@ -178,3 +178,17 @@
     scroll-behavior: auto !important;
   }
 }
+#workshop [contenteditable] {
+  outline: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+#workshop [contenteditable]:focus,
+#workshop [data-cms-change]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+#workshop [data-cms-change] {
+  @apply absolute right-3 bottom-3 cursor-pointer rounded-md border bg-background px-3 py-2 text-xs font-medium shadow-xs hover:bg-accent;
+}

@@ -1,0 +1,23 @@
+---
+type: docs
+title: "Review a change and undo it"
+description: "Check the real page before merging. Recover an earlier version through the same review process."
+label: Publish and undo
+order: 4
+---
+
+## Before you merge
+
+Open the comparison link returned by the editor. Check the target branch, the JSON file path and the changed fields. A draft can be abandoned without touching the live site.
+
+Create the pull request. Open the hosting provider’s preview for that commit and test the changed section on mobile and desktop. Check that the image and alt text still match, then review the build and accessibility checks required by your repository.
+
+## After you merge
+
+Your host controls deployment. Wait for the production deployment of the merged commit, open the public URL and confirm the edit appears. A saved draft alone never updates production.
+
+## Undo a change
+
+Open the merged pull request on GitHub and use **Revert** to propose the inverse change. If later changes overlap, restore just the affected fields in a new branch. Check that unrelated changes remain, then review and merge again.
+
+[GitHub’s guide to reverting a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/reverting-a-pull-request)

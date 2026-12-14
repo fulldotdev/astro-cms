@@ -1,0 +1,113 @@
+---
+import Download from "@lucide/astro/icons/download"
+import Pencil from "@lucide/astro/icons/pencil"
+import RotateCcw from "@lucide/astro/icons/rotate-ccw"
+
+import { Button } from "@/components/ui/button"
+interface Props {
+  title: string
+  description: string
+  image: string
+}
+const { title, description, image } = Astro.props
+---
+
+<section
+  id="editor"
+  aria-label="Interactive CMS demo"
+  class="min-w-0 scroll-mt-24 overflow-hidden rounded-xl border bg-card shadow-sm"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+    <span class="flex items-center gap-2 text-sm font-medium">
+      <Pencil class="size-4 text-primary" />
+      Live example
+    </span>
+    <div class="flex flex-wrap items-center gap-1">
+      <Button data-reset disabled variant="ghost" size="sm">
+        <RotateCcw />
+        Reset
+      </Button>
+      <Button data-download size="sm" variant="outline">
+        <Download />
+        Save JSON
+      </Button>
+    </div>
+  </div>
+  <div id="workshop">
+    <div class="relative">
+      <img
+        src={image}
+        alt="Side view of a city bicycle"
+        width="720"
+        height="280"
+        data-cms="image"
+        class="w-full"
+      />
+    </div>
+    <div class="flex flex-col gap-5 px-6 py-6 sm:px-8">
+      <h2 class="text-3xl font-semibold tracking-tight" data-cms="title">
+        {title}
+      </h2>
+      <p
+        class="text-base leading-7 text-muted-foreground"
+        data-cms="description"
+      >
+        {description}
+      </p>
+    </div>
+  </div>
+  <div class="border-t bg-muted/40 px-4 py-3 text-sm">
+    <p role="status" id="editor-status">
+      Edit the text above. Changes stay in your browser.
+    </p>
+    <details class="mt-2">
+      <summary class="cursor-pointer font-mono text-xs font-medium">
+        src/content/shops/workshop.json
+      </summary>
+      <pre class="mt-3 text-xs leading-5 break-all whitespace-pre-wrap"><code>{JSON.stringify({title,description,image},null,2)}</code></pre>
+    </details>
+  </div>
+</section>
+<script>
+  import { edit, type Values } from "@fulldotdev/cms"
+  const root = document.querySelector<HTMLElement>("#workshop")
+  if (root) {
+    const reset = document.querySelector<HTMLButtonElement>("[data-reset]")!
+    const save = document.querySelector<HTMLButtonElement>("[data-download]")!
+    const code = document.querySelector("#editor code")!
+    const status = document.querySelector("#editor-status")!
+    let values: Values
+    const editor = edit(root, {
+      images: { image: ["/city-bike.svg", "/touring-bike.svg"] },
+      onChange: ({ before, after }) => {
+        values = after
+        const changed = Object.keys(before).filter(
+          (key) => before[key] !== after[key]
+        )
+        const invalid = Object.values(after).some(
+          (value) => !value || value.length > 240
+        )
+        code.textContent = JSON.stringify(after, null, 2)
+        reset.disabled = !changed.length
+        save.disabled = invalid
+        status.textContent = invalid
+          ? "Each field needs 1 to 240 characters."
+          : changed.length
+            ? `Changed ${changed.join(", ")}. Save JSON downloads a local copy.`
+            : "Edit the text above. Changes stay in your browser."
+      },
+    })
+    reset.addEventListener("click", () => editor.reset())
+    save.addEventListener("click", () => {
+      const link = document.createElement("a")
+      link.download = "workshop.json"
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(values, null, 2) + "\n"], {
+          type: "application/json",
+        })
+      )
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    })
+  }
+</script>

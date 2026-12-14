@@ -9,7 +9,7 @@ import checkBuild from "./src/integrations/check-build"
 export default defineConfig({
   // The production URL. Canonical links, the sitemap, robots.txt and the
   // analytics domain check all derive from it.
-  site: "https://fulldev-astro-template.netlify.app",
+  site: "https://cms.full.dev",
   trailingSlash: "always",
   build: { format: "directory" },
   devToolbar: { enabled: false },
@@ -17,8 +17,8 @@ export default defineConfig({
   // locale lives at the root; others under /<locale>/, with freely translated
   // folder names. Pages with the same translationKey are translations.
   i18n: {
-    defaultLocale: "nl",
-    locales: ["nl", "en"],
+    defaultLocale: "en",
+    locales: ["en"],
     routing: { prefixDefaultLocale: false },
   },
   image: {
@@ -53,8 +53,8 @@ export default defineConfig({
     // Generates the favicons, app icons and web manifest from
     // public/favicon.svg and adds their tags to every page.
     favicons({
-      name: "Bedrijfsnaam",
-      short_name: "Bedrijfsnaam",
+      name: "Fulldev CMS",
+      short_name: "Fulldev CMS",
       // A website, not an app: open in the browser and keep only the
       // icons current browsers use.
       manifest: { display: "browser", display_override: [], start_url: "/" },
@@ -77,7 +77,10 @@ export default defineConfig({
       tailwindcss(),
       // Emulate Netlify's redirects and headers during development.
       // This static site has no Edge Functions.
-      netlify({ edgeFunctions: { enabled: false } }),
+      netlify({
+        edgeFunctions: { enabled: false },
+        staticFiles: { enabled: false },
+      }),
     ],
   },
 })

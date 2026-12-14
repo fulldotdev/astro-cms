@@ -1,0 +1,34 @@
+---
+type: docs
+title: "Choose editable fields and images"
+description: "Keep the layout in your components. Select the text and image choices that belong to an editor."
+label: Fields and images
+order: 2
+---
+
+## Text
+
+Put `data-cms="title"` on the element that contains the text only. If your heading includes an icon, wrap just the text in a span. Use each field name once per editor. Use plain text without surrounding whitespace.
+
+## Images
+
+Place two approved images in `public/`. In the [starter example](/docs/), add this inside the article.
+
+```astro
+<img data-cms="image" src={shop.data.image}
+  width="720" height="280" alt="Side view of a city bicycle" />
+```
+
+Pass the choices alongside `onChange` in the options to `edit`.
+
+```ts
+images: { image: ["/city-bike.svg", "/touring-bike.svg"] }
+```
+
+Add the same list as `image` in the server’s `fields` object. Choose images with the same meaning so the alt text stays accurate. The editor adds a **Change image** button. Style it with `[data-cms-change]`. It cycles through existing files. Uploads and responsive sources such as `srcset` are outside this first version.
+
+## Keep the rest of the entry intact
+
+Only top-level strings in one JSON entry are editable. A nested FAQ list can still render through a [Fulldev UI FAQ block](https://ui.full.dev/blocks/faqs/). Changing the title leaves that list in the file. Markdown bodies and rich text need a separate editor.
+
+Call `reset()` on the object returned by `edit` to restore the initial values. Call `destroy()` before removing the editor from a page.

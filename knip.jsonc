@@ -2,7 +2,13 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // Markdown routes load their templates through import.meta.glob;
   // src/integrations/check-build.ts runs the build's tests.
-  "entry": ["src/layouts/*.md.ts", "scripts/*.test.ts"],
+  "entry": [
+    "src/layouts/*.md.ts",
+    "scripts/*.test.ts",
+    "editor/editor.ts",
+    "editor/github.ts",
+    "editor/*.test.ts",
+  ],
   // Reads the build plugins of netlify.toml, which knip enables only with
   // netlify-cli installed.
   "netlify": true,
