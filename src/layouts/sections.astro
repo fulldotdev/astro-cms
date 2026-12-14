@@ -1,0 +1,77 @@
+---
+// Draws a page's sections in order, each with the block chosen for its
+// type. `content` and `contact` show the page's own title and body.
+import type { SectionSchema } from "@/schemas/section"
+import Cta5 from "@/components/blocks/cta-5.astro"
+import Faqs1 from "@/components/blocks/faqs-1.astro"
+import Features1 from "@/components/blocks/features-1.astro"
+import Hero1 from "@/components/blocks/hero-1.astro"
+import { Section, SectionContainer } from "@/components/ui/section"
+import { Typography } from "@/components/ui/typography"
+import ContactForm from "@/components/elements/contact-form.astro"
+
+type Props = {
+  sections: SectionSchema[]
+  title: string
+}
+
+const { sections, title } = Astro.props
+const body = await Astro.slots.render("default")
+// FAQ ids count up over every FAQ section, so they stay unique on the page.
+let faqs = 0
+// A block gets a section's fields; its type would become an HTML attribute.
+const fields = <Fields extends { type: string }>({
+  type: _type,
+  ...rest
+}: Fields) => rest
+// A section type without a block below reaches unmapped(), which check
+// rejects.
+const unmapped = (section: never): never => {
+  const { type } = section as { type: string }
+  throw new Error(`Draw section type ${type} in sections.astro`)
+}
+---
+
+{sections.map((section) =>
+  section.type === "content" ? (
+    <Section>
+      <SectionContainer>
+        <Typography as="article" class="max-w-3xl">
+          <h1>{title}</h1>
+          <Fragment set:html={body} />
+        </Typography>
+      </SectionContainer>
+    </Section>
+  ) : section.type === "contact" ? (
+    <Section>
+      <SectionContainer class="grid gap-12 lg:grid-cols-2">
+        <Typography as="article">
+          <h1>{title}</h1>
+          <Fragment set:html={body} />
+        </Typography>
+        <ContactForm {...section.form} />
+      </SectionContainer>
+    </Section>
+  ) : section.type === "cta" ? (
+    <Cta5
+      {...fields(section)}
+      features={section.features ?? []}
+      buttons={section.buttons ?? []}
+    />
+  ) : section.type === "faqs" ? (
+    <Faqs1
+      {...fields(section)}
+      faqs={section.faqs.map((faq) => ({ id: `faq-${++faqs}`, ...faq }))}
+    />
+  ) : section.type === "features" ? (
+    <Features1
+      {...fields(section)}
+      buttons={section.buttons ?? []}
+      features={section.features}
+    />
+  ) : section.type === "hero" ? (
+    <Hero1 {...fields(section)} />
+  ) : (
+    unmapped(section)
+  )
+)}

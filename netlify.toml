@@ -1,0 +1,79 @@
+# Netlify has pnpm, not vp. Every deploy only builds, and the build checks
+# its own output; GitHub checks the source.
+[build]
+command = "pnpm run build"
+publish = "dist"
+
+[build.environment]
+PNPM_FLAGS = "--frozen-lockfile --ignore-scripts --ignore-pnpmfile"
+pnpm_config_ignore_scripts = "true"
+pnpm_config_ignore_pnpmfile = "true"
+
+[[plugins]]
+package = "./scripts/netlify-cache"
+
+# PostHog, through this domain so blockers of analytics domains don't drop it.
+# The asset rules come first; see posthog.com/docs/advanced/proxy/netlify.
+# Its `host` key is left out: Netlify ignores it, and the proxy sends the
+# target's own Host header.
+[[redirects]]
+from = "/ingest/static/*"
+to = "https://eu-assets.i.posthog.com/static/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/ingest/array/*"
+to = "https://eu-assets.i.posthog.com/array/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/ingest/*"
+to = "https://eu.i.posthog.com/:splat"
+status = 200
+force = true
+
+# The 404 pages are content pages, so editors can change them. Add a rule
+# per locale, before the default one.
+[[redirects]]
+from = "/en/*"
+to = "/en/404/"
+status = 404
+
+[[redirects]]
+from = "/*"
+to = "/404/"
+status = 404
+
+[[headers]]
+for = "/*"
+
+[headers.values]
+X-Content-Type-Options = "nosniff"
+Referrer-Policy = "strict-origin-when-cross-origin"
+# Another site that opens this one gets no handle on its window; popups
+# this site opens, such as payment or sign-in, keep working.
+Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+# The Fulldev CMS on app.full.dev shows the site in its editor.
+Content-Security-Policy = "frame-ancestors 'self' https://app.full.dev"
+
+# The commit of the deploy, written by the build, for Fulldev Sites.
+[[headers]]
+for = "/.well-known/build.json"
+
+[headers.values]
+Cache-Control = "no-store"
+X-Robots-Tag = "noindex"
+
+[[headers]]
+for = "/_astro/*"
+
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+for = "/manifest.webmanifest"
+
+[headers.values]
+Content-Type = "application/manifest+json"

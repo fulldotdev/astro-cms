@@ -1,0 +1,79 @@
+---
+// A Netlify Forms form. Netlify finds it in the built HTML by data-netlify
+// and stores submissions under `name`; set notifications in the Netlify UI.
+import { Button } from "@/components/ui/button"
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Form } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+
+type Props = {
+  name: string
+  action: string
+  nameLabel: string
+  emailLabel: string
+  phoneLabel?: string
+  messageLabel: string
+  submitLabel: string
+}
+
+const {
+  name,
+  action,
+  nameLabel,
+  emailLabel,
+  phoneLabel,
+  messageLabel,
+  submitLabel,
+} = Astro.props
+---
+
+<Form
+  name={name}
+  method="post"
+  action={action}
+  data-netlify="true"
+  netlify-honeypot="company"
+  class="rounded-xl border p-6 sm:p-8"
+>
+  <input type="hidden" name="form-name" value={name} />
+  <p hidden>
+    <label>
+      Laat dit veld leeg <input name="company" tabindex="-1" />
+    </label>
+  </p>
+  <FieldGroup>
+    <Field>
+      <FieldLabel for={`${name}-name`}>{nameLabel}</FieldLabel>
+      <Input id={`${name}-name`} name="name" autocomplete="name" required />
+    </Field>
+    <Field>
+      <FieldLabel for={`${name}-email`}>{emailLabel}</FieldLabel>
+      <Input
+        id={`${name}-email`}
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+      />
+    </Field>
+    {phoneLabel && (
+      <Field>
+        <FieldLabel for={`${name}-phone`}>{phoneLabel}</FieldLabel>
+        <Input
+          id={`${name}-phone`}
+          name="phone"
+          type="tel"
+          autocomplete="tel"
+        />
+      </Field>
+    )}
+    <Field>
+      <FieldLabel for={`${name}-message`}>{messageLabel}</FieldLabel>
+      <Textarea id={`${name}-message`} name="message" rows={5} required />
+    </Field>
+    <Button type="submit" class="self-start">
+      {submitLabel}
+    </Button>
+  </FieldGroup>
+</Form>

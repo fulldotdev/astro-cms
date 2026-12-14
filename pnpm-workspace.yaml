@@ -1,0 +1,46 @@
+# No dependency runs install scripts, here, in CI or on Netlify. esbuild and sharp
+# ship prebuilt binaries as optional dependencies.
+allowBuilds:
+  core-js: false
+  esbuild: false
+  sharp: false
+
+# Vite+ runs format, lint and type checks, and its core replaces Vite for
+# every package, Astro included.
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+
+overrides:
+  # Remove when edge-bundler accepts tar 8 with the extraction fixes.
+  "@netlify/edge-bundler>tar": ^8.1.8
+  # Only @vercel/nft's binary lookup runs here. The unused installer needs
+  # vulnerable tar 7. Restore it when node-pre-gyp supports tar 8.
+  "@mapbox/node-pre-gyp@2.0.3>tar": "-"
+  vite@*: "catalog:"
+  # favilib 1.0.5 (via astro-favicons) pins sharp ^0.33.5, which is vulnerable
+  # below 0.35.4. It only uses resize and metadata, which work the same in 0.35.
+  "favilib>sharp": ^0.35.5
+  # Netlify's local Image CDN uses the same patched image processor.
+  "ipx>sharp": ^0.35.5
+  # astro check's language services format with Prettier, which astro check
+  # never does; Oxfmt formats this project.
+  "yaml-language-server>prettier": "-"
+
+ignoredOptionalDependencies:
+  - prettier
+
+# Supply-chain protection on top of the pnpm defaults (24h release age, no exotic subdependencies).
+# When only a release under a day old fits, ask (fail in CI) instead of installing it anyway.
+minimumReleaseAgeStrict: true
+# Verified the published files against our release build.
+minimumReleaseAgeExclude:
+  - "@fulldotdev/astro@0.2.2"
+# Reject a release published with weaker trust (provenance) than earlier versions.
+# Only releases from the last 7 days are checked, so older ones in existing lockfiles still install.
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 10080
+# Never run .pnpmfile hooks.
+ignorePnpmfile: true
+# Never run lifecycle scripts, including this project's own. allowBuilds only covers dependencies.
+ignoreScripts: true

@@ -1,0 +1,104 @@
+{
+  "name": "Company name",
+  "description": "A one-sentence description of the company.",
+  "languageName": "English",
+  "labels": {
+    "skipToContent": "Skip to content",
+    "navigation": "Main navigation",
+    "menu": {
+      "label": "Open menu",
+      "title": "Menu",
+      "description": "Site navigation and actions.",
+      "closeLabel": "Close menu"
+    }
+  },
+  "logo": {
+    "label": "Company name",
+    "href": "/en/"
+  },
+  "contact": {
+    "email": "info@example.com",
+    "phone": "+31 6 00000000",
+    "address": {
+      "street": "Straatnaam 1",
+      "postalCode": "1234 AB",
+      "city": "Plaats",
+      "country": "NL"
+    }
+  },
+  "header": {
+    "navigation": [
+      {
+        "label": "Services",
+        "href": "/en/#services"
+      },
+      {
+        "label": "About",
+        "href": "/en/about/"
+      },
+      {
+        "label": "Blog",
+        "href": "/en/blog/",
+        "links": [
+          {
+            "label": "How to choose the right partner",
+            "href": "/en/blog/how-to-choose-the-right-partner/",
+            "icon": "handshake"
+          }
+        ]
+      },
+      {
+        "label": "Contact",
+        "href": "/en/contact/"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Get in touch",
+        "href": "/en/contact/"
+      }
+    ]
+  },
+  "footer": {
+    "description": "A one-sentence description of the company.",
+    "columns": [
+      {
+        "title": "Company",
+        "links": [
+          {
+            "label": "About",
+            "href": "/en/about/"
+          },
+          {
+            "label": "Blog",
+            "href": "/en/blog/"
+          },
+          {
+            "label": "Contact",
+            "href": "/en/contact/"
+          }
+        ]
+      },
+      {
+        "title": "Legal",
+        "links": [
+          {
+            "label": "Privacy policy",
+            "href": "/en/privacy/"
+          }
+        ]
+      }
+    ],
+    "socials": [
+      {
+        "label": "Instagram",
+        "href": "https://www.instagram.com/bedrijfsnaam/"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/company/bedrijfsnaam/"
+      }
+    ],
+    "copyright": "Company name"
+  }
+}

@@ -1,0 +1,194 @@
+---
+import { Font } from "astro:assets"
+import type { Graph, WebPage } from "schema-dts"
+
+import type { BaseSchema } from "@/schemas/pages/base"
+import {
+  defaultLocale,
+  getCanonical,
+  getGlobal,
+  getIndexedPages,
+  getLocaleHref,
+  getMarkdownHref,
+  getPageHref,
+  getTranslations,
+  locales,
+} from "@/lib/content"
+import { ogImage } from "@/lib/og"
+import {
+  getWebPageId,
+  organizationId,
+  toJsonLd,
+  websiteId,
+} from "@/lib/structured-data"
+import Footer1 from "@/components/blocks/footer-1.astro"
+import Header4 from "@/components/blocks/header-4.astro"
+import {
+  Layout,
+  LayoutBody,
+  LayoutHead,
+  LayoutMain,
+} from "@/components/ui/layout"
+import Posthog from "@/components/elements/posthog.astro"
+
+type Props = {
+  page: BaseSchema
+  // The page's own WebPage type and properties in the structured data, such
+  // as a FAQPage with its questions.
+  webPage?: WebPage
+}
+
+const { page, webPage } = Astro.props
+const locale = Astro.currentLocale ?? defaultLocale
+const global = await getGlobal(locale)
+
+const site = Astro.site?.href
+const title = page.seo?.title ?? page.title
+const description = page.seo?.description ?? page.description
+const indexed = !page.seo?.noindex
+// scripts/og.ts draws the share image of an indexed page without its own
+// seo.image from the page that data-og-source names.
+const generatedImage = indexed && !page.seo?.image
+const markdown = indexed && getMarkdownHref(Astro.url.pathname)
+
+// The indexed translations of this page, including itself, by locale. They
+// get hreflang links, with the default locale as x-default, and the language
+// switch goes to them, or to the home of a language without one.
+const translations = new Map(
+  indexed
+    ? [...(await getTranslations(page.translationKey))].map(
+        ([language, translation]) => [language, getPageHref(translation)]
+      )
+    : []
+)
+const languages = await Promise.all(
+  locales
+    .filter((other) => other !== locale)
+    .map(async (other) => ({
+      label: (await getGlobal(other)).languageName,
+      href: translations.get(other) ?? getLocaleHref(other),
+    }))
+)
+// Menu links show the meta description of the page they link to.
+const descriptions = new Map(
+  (await getIndexedPages()).map((other) => [
+    getPageHref(other),
+    other.data.description,
+  ])
+)
+const toLink = (link: { label: string; href: string; icon?: string }) => ({
+  ...link,
+  description: descriptions.get(link.href),
+  active: link.href === Astro.url.pathname,
+})
+const navigation = [
+  ...global.header.navigation.map((item) => ({
+    ...toLink(item),
+    links: item.links?.map(toLink),
+  })),
+  ...languages.map(toLink),
+]
+const alternates = translations.size > 1 ? [...translations] : []
+const defaultHref = alternates.length && translations.get(defaultLocale)
+if (defaultHref) alternates.push(["x-default", defaultHref])
+const canonical = getCanonical(Astro.url.pathname, page.seo?.canonical)
+const jsonLd: Graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": websiteId,
+      "@type": "WebSite",
+      name: global.name,
+      url: site,
+      publisher: { "@id": organizationId },
+    },
+    {
+      "@id": organizationId,
+      "@type": "Organization",
+      name: global.name,
+      url: site,
+      email: global.contact?.email,
+      telephone: global.contact?.phone,
+      address: global.contact?.address && {
+        "@type": "PostalAddress",
+        streetAddress: global.contact.address.street,
+        postalCode: global.contact.address.postalCode,
+        addressLocality: global.contact.address.city,
+        addressCountry: global.contact.address.country,
+      },
+      // The profiles the footer links to, so both always list the same.
+      sameAs: global.footer.socials?.map(({ href }) => href),
+    },
+    {
+      "@id": getWebPageId(canonical),
+      "@type": "WebPage",
+      ...webPage,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: locale,
+      isPartOf: { "@id": websiteId },
+    },
+  ],
+}
+---
+
+<Layout lang={locale}>
+  <LayoutHead
+    data-og-source={generatedImage ? Astro.url.pathname : undefined}
+    name={global.name}
+    title={title}
+    description={description}
+    image={
+      generatedImage
+        ? { src: ogImage(Astro.url.pathname), alt: title }
+        : page.seo?.image
+    }
+    canonical={page.seo?.canonical}
+    noindex={page.seo?.noindex}
+  >
+    {/* With display: optional, a font that is not there in time stays out
+         for the page, so the upright text font is preloaded; italics are rare
+         above the fold and load on demand. */}
+    <Font cssVariable="--font-sans" preload={[{ style: "normal" }]} />
+    <Font cssVariable="--font-mono" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {markdown && (
+      <>
+        <link rel="alternate" type="text/markdown" href={markdown} />
+        <link rel="describedby" type="text/plain" href="/llms.txt" />
+      </>
+    )}
+    {alternates.map(([language, href]) => (
+      <link rel="alternate" hreflang={language} href={new URL(href, site)} />
+    ))}
+    <script type="application/ld+json" set:html={toJsonLd(jsonLd)} />
+    <slot name="head" />
+    <Posthog />
+  </LayoutHead>
+  <LayoutBody>
+    <a
+      href="#main"
+      class="sr-only z-50 bg-background p-3 focus:not-sr-only focus:fixed"
+    >
+      {global.labels.skipToContent}
+    </a>
+    <Header4
+      logo={global.logo}
+      {...global.header}
+      navigation={navigation}
+      navigationLabel={global.labels.navigation}
+      menu={global.labels.menu}
+    />
+    <LayoutMain id="main">
+      <slot />
+    </LayoutMain>
+    <Footer1
+      brandName={global.name}
+      brandHref={global.logo.href}
+      {...global.footer}
+      socials={global.footer.socials ?? []}
+      copyright={`© ${new Date().getFullYear()} ${global.footer.copyright}`}
+    />
+  </LayoutBody>
+</Layout>

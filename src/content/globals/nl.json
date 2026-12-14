@@ -1,0 +1,114 @@
+{
+  "name": "Bedrijfsnaam",
+  "description": "Korte omschrijving van het bedrijf in één zin.",
+  "languageName": "Nederlands",
+  "labels": {
+    "skipToContent": "Naar de inhoud",
+    "navigation": "Hoofdnavigatie",
+    "menu": {
+      "label": "Menu openen",
+      "title": "Menu",
+      "description": "Navigatie en acties van de site.",
+      "closeLabel": "Menu sluiten"
+    }
+  },
+  "logo": {
+    "label": "Bedrijfsnaam",
+    "href": "/"
+  },
+  "contact": {
+    "email": "info@example.com",
+    "phone": "+31 6 00000000",
+    "address": {
+      "street": "Straatnaam 1",
+      "postalCode": "1234 AB",
+      "city": "Plaats",
+      "country": "NL"
+    }
+  },
+  "header": {
+    "navigation": [
+      {
+        "label": "Diensten",
+        "href": "/#diensten"
+      },
+      {
+        "label": "Over ons",
+        "href": "/over-ons/"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog/",
+        "links": [
+          {
+            "label": "Drie veelgemaakte fouten",
+            "href": "/blog/drie-veelgemaakte-fouten/",
+            "icon": "triangle-alert"
+          },
+          {
+            "label": "Zo kies je de juiste partner",
+            "href": "/blog/zo-kies-je-de-juiste-partner/",
+            "icon": "handshake"
+          },
+          {
+            "label": "Nieuw bij ons",
+            "href": "/blog/nieuw-bij-ons/",
+            "icon": "sparkles"
+          }
+        ]
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Neem contact op",
+        "href": "/contact/"
+      }
+    ]
+  },
+  "footer": {
+    "description": "Korte omschrijving van het bedrijf in één zin.",
+    "columns": [
+      {
+        "title": "Bedrijf",
+        "links": [
+          {
+            "label": "Over ons",
+            "href": "/over-ons/"
+          },
+          {
+            "label": "Blog",
+            "href": "/blog/"
+          },
+          {
+            "label": "Contact",
+            "href": "/contact/"
+          }
+        ]
+      },
+      {
+        "title": "Juridisch",
+        "links": [
+          {
+            "label": "Privacyverklaring",
+            "href": "/privacyverklaring/"
+          }
+        ]
+      }
+    ],
+    "socials": [
+      {
+        "label": "Instagram",
+        "href": "https://www.instagram.com/bedrijfsnaam/"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/company/bedrijfsnaam/"
+      }
+    ],
+    "copyright": "Bedrijfsnaam"
+  }
+}

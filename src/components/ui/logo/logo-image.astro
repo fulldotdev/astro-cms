@@ -1,0 +1,55 @@
+---
+import { Image, type LocalImageProps } from "astro:assets"
+
+import { cn } from "@/lib/utils"
+
+// Omit from each member of a union, so Image's union of props stays intact.
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never
+
+// Image's props besides those set here, so alt is required. Densities cannot
+// go with widths.
+type Props = DistributiveOmit<
+  LocalImageProps,
+  "src" | "widths" | "densities"
+> & {
+  src?: ImageMetadata
+  srcLight?: ImageMetadata
+  srcDark?: ImageMetadata
+}
+
+const { class: className, src, srcLight, srcDark, ...props } = Astro.props
+
+const baseClasses = "w-auto shrink-0 h-6 object-contain"
+---
+
+{srcLight && srcDark ? (
+  <>
+    <Image
+      class={cn(baseClasses, "dark:hidden", className)}
+      data-slot="logo-image"
+      src={srcLight}
+      sizes="200px"
+      widths={[200]}
+      {...props}
+    />
+    <Image
+      class={cn(baseClasses, "hidden dark:block", className)}
+      data-slot="logo-image"
+      src={srcDark}
+      sizes="200px"
+      widths={[200]}
+      {...props}
+    />
+  </>
+) : src ? (
+  <Image
+    class={cn(baseClasses, className)}
+    data-slot="logo-image"
+    src={src}
+    sizes="200px"
+    widths={[200]}
+    {...props}
+  />
+) : null}

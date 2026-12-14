@@ -1,0 +1,28 @@
+---
+import type { PageLayoutSchema } from "@/schemas/pages/page"
+import { getSectionsWebPage } from "@/lib/structured-data"
+import Base from "@/layouts/base.astro"
+import Sections from "@/layouts/sections.astro"
+
+type Props = {
+  page: PageLayoutSchema
+  // The Markdown body, which only a content or contact section shows.
+  body?: string
+}
+
+const { page, body } = Astro.props
+const sections = page.sections ?? [{ type: "content" }]
+if (
+  body?.trim() &&
+  !sections.some(({ type }) => type === "content" || type === "contact")
+)
+  throw new Error(
+    `${page.title}: add a content or contact section to show the body`
+  )
+---
+
+<Base page={page} webPage={getSectionsWebPage(sections)}>
+  <Sections sections={sections} title={page.title}>
+    <slot />
+  </Sections>
+</Base>

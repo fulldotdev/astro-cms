@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from "astro:content"
+
+import Article from "@/layouts/article.astro"
+import Articles from "@/layouts/articles.astro"
+import Page from "@/layouts/page.astro"
+
+interface Props {
+  entry: CollectionEntry<"pages">
+}
+const { entry } = Astro.props
+const { data } = entry
+// A page type without a layout below reaches unmapped(), which check rejects.
+const unmapped = (page: never): never => {
+  const { type } = page as { type: string }
+  throw new Error(`Map page type ${type} to its layout in content.astro`)
+}
+---
+
+{data.type === "article" ? (
+  <Article page={data}>
+    <slot />
+  </Article>
+) : data.type === "articles" ? (
+  <Articles page={data} entry={entry} />
+) : data.type === "page" ? (
+  <Page page={data} body={entry.body}>
+    <slot />
+  </Page>
+) : (
+  unmapped(data)
+)}

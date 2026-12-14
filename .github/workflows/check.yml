@@ -1,0 +1,42 @@
+name: Check
+
+# One workflow per PR push: the source checks, then Review, the required check
+# that passes once they and the Netlify preview succeeded. It has no
+# workflow_dispatch: a skipped Review on a PR head would count as passed.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check
+    uses: fulldotdev/.github/.github/workflows/check.yml@d3e74bb0a9978c71ad8ce070a2342fc118498b50 # main
+    with:
+      runner: blacksmith-2vcpu-ubuntu-2404
+      command: vp run check
+
+  review:
+    name: Review
+    if: ${{ always() }}
+    needs: [check]
+    runs-on: blacksmith-2vcpu-ubuntu-2404-arm
+    timeout-minutes: 35
+    permissions:
+      statuses: read
+      # Review stops waiting once the PR moved on.
+      pull-requests: read
+    steps:
+      - uses: fulldotdev/.github/.github/actions/review@d3e74bb0a9978c71ad8ce070a2342fc118498b50 # main
+        with:
+          needs: ${{ toJSON(needs) }}
+          netlify-checks: '["netlify/fulldev-astro-template/deploy-preview"]'
+          # Site previews can take longer than the default 15 minutes.
+          timeout-minutes: 30

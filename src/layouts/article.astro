@@ -1,0 +1,54 @@
+---
+import { getImage } from "astro:assets"
+import type { BlogPosting, WithContext } from "schema-dts"
+
+import type { ArticleSchema } from "@/schemas/pages/article"
+import { defaultLocale, getByline, getCanonical } from "@/lib/content"
+import { getWebPageId, organizationId, toJsonLd } from "@/lib/structured-data"
+import Base from "@/layouts/base.astro"
+import Article1 from "@/components/blocks/article-1.astro"
+import { Typography } from "@/components/ui/typography"
+
+type Props = {
+  page: ArticleSchema
+}
+
+const { page } = Astro.props
+const locale = Astro.currentLocale ?? defaultLocale
+// The image at the largest width the page shows, not the source photo.
+const image = await getImage({
+  src: page.image.src,
+  width: 1280,
+  format: page.image.src.format === "svg" ? "svg" : "webp",
+})
+
+const jsonLd: WithContext<BlogPosting> = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: page.title,
+  description: page.description,
+  datePublished: page.date.toISOString(),
+  dateModified: (page.updated ?? page.date).toISOString(),
+  author: { "@type": "Person", name: page.author.name },
+  publisher: { "@id": organizationId },
+  image: new URL(image.src, Astro.site).href,
+  inLanguage: locale,
+  mainEntityOfPage: {
+    "@id": getWebPageId(getCanonical(Astro.url.pathname, page.seo?.canonical)),
+  },
+}
+---
+
+<Base page={page}>
+  <script slot="head" type="application/ld+json" set:html={toJsonLd(jsonLd)} />
+  <Article1
+    title={page.title}
+    description={page.description}
+    image={page.image}
+    author={getByline(page, locale)}
+  >
+    <Typography>
+      <slot />
+    </Typography>
+  </Article1>
+</Base>

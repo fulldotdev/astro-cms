@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  // ** skips folders that start with a dot, such as src/pages/.well-known.
+  "include": [".astro/types.d.ts", "**/*", "src/pages/.well-known/*"]
+}
