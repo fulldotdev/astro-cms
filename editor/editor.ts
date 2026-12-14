@@ -14,8 +14,11 @@ export function edit(root: HTMLElement, options: Options) {
   const settings = { signal: lifecycle.signal }
   const singleLine = (text: string) =>
     text.replace(/\u00a0/g, " ").replace(/[\r\n]+/g, " ")
-  const readText = (field: HTMLElement) =>
-    singleLine(field.textContent ?? "").trim()
+  function readText(field: HTMLElement) {
+    const text = (field.textContent ?? "").trim()
+    // A nonbreaking space in the source is part of the stale-write check.
+    return text === original[field.dataset.cms!] ? text : singleLine(text)
+  }
   const snapshot = () =>
     Object.fromEntries(
       fields.map((field) => [
@@ -38,14 +41,23 @@ export function edit(root: HTMLElement, options: Options) {
       const src = field.getAttribute("src")
       if (
         !choices ||
-        new Set(choices).size < 2 ||
+        choices.length < 2 ||
+        new Set(choices).size !== choices.length ||
         !src ||
         !choices.includes(src) ||
-        field.hasAttribute("srcset")
+        field.hasAttribute("srcset") ||
+        field.closest("picture")
       )
-        throw new Error("Use one source from at least two image choices.")
+        throw new Error(
+          "Use a plain img with at least two unique image choices."
+        )
       original[key] = src
-    } else original[key] = readText(field)
+    } else {
+      const text = (field.textContent ?? "").trim()
+      if (/[\r\n]/.test(text))
+        throw new Error("Use single-line text for each editable field.")
+      original[key] = text
+    }
   }
   for (const field of fields) {
     const key = field.dataset.cms!
@@ -155,5 +167,19 @@ export async function save(draft: Draft, endpoint = "/api/draft") {
     )
   }
   const data = await result.json()
-  return data as { compare: string }
+  const compare: unknown = data?.compare
+  const target = typeof compare === "string" ? URL.parse(compare) : null
+  if (
+    !target ||
+    target.origin !== "https://github.com" ||
+    target.username ||
+    target.password ||
+    !/^\/[\w.-]+\/[\w.-]+\/compare\/[\w./-]+\.\.\.cms\/[\w-]+$/.test(
+      target.pathname
+    )
+  )
+    throw new Error(
+      "Missing GitHub comparison. Check the branches before retrying."
+    )
+  return { compare: target.href }
 }

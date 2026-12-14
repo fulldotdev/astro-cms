@@ -131,16 +131,21 @@ A conflict means a field changed on the base since the page was built. Preserve 
 
 ## More than one entry
 
-Use `src/pages/api/draft/[id].ts` and call `save(draft, "/api/draft/workshop")`. For example, inside `POST`, select a path from a server-owned list before calling `createDraft`.
+Use `src/pages/api/draft/[id].ts` and call `save(draft, "/api/draft/workshop")`. Add `editableIds: string[]` to the server-side session type and populate it with the entries this user may edit. Destructure `params` alongside `request` and `locals`. Inside `POST`, check access before looking up the file.
 
 ```ts
+const id = params.id
+const user = locals.editor
+const headers = { "Cache-Control": "no-store" }
+if (!id || !user?.editableIds.includes(id)) {
+  return new Response(null, { status: 403, headers })
+}
 const entries = new Map([
   ["workshop", "src/content/shops/workshop.json"],
   ["store", "src/content/shops/store.json"],
 ])
-const id = params.id
-const path = id && entries.get(id)
-if (!id || !path) return new Response(null, { status: 404 })
+const path = entries.get(id)
+if (!path) return new Response(null, { status: 404, headers })
 ```
 
-Destructure `params` alongside `request` and `locals`. Pass `path` to `createDraft` and replace `canEditWorkshop` on **both** routes with a check for this entry, such as `user.editableIds.includes(id)` from your session. Use a separate field list for entries with a different schema.
+Pass `path` and `authorize: async () => user.githubToken` to `createDraft` after this check. Use the same entry permission check on the editing page. Use a separate field list for entries with a different schema.

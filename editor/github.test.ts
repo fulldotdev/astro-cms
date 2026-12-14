@@ -10,10 +10,10 @@ const config = {
   repository: "owner/shop",
   base: "main",
   path,
-  fields: { title: 80, image: ["/red.svg", "/blue.svg"] },
+  fields: { title: 80, hours: 40, image: ["/red.svg", "/blue.svg"] },
   authorize: async () => "test-session",
 }
-const before = { title: "Saturday", image: "/blue.svg" }
+const before = { title: "Saturday", hours: "10\u00a0am", image: "/blue.svg" }
 const proposal = { before, after: { ...before, title: "Sunday" } }
 function request(input: object, from = origin) {
   return new Request("http://internal-proxy/api/draft", {

@@ -97,7 +97,8 @@ export async function createDraft(
       typeof value !== "string" ||
       !value.trim() ||
       value !== value.trim() ||
-      /[\r\n\u00a0]/.test(value) ||
+      /[\r\n]/.test(value) ||
+      (value.includes("\u00a0") && value !== before[key]) ||
       key === "__proto__"
     )
       return failure(422)
