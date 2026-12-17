@@ -10,8 +10,8 @@ allowBuilds:
 # Vite+ runs format, lint and type checks, and its core replaces Vite for
 # every package, Astro included.
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
-  vite-plus: 1.9.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
 
 overrides:
   # Remove when edge-bundler accepts tar 8 with the extraction fixes.
@@ -22,9 +22,9 @@ overrides:
   vite@*: "catalog:"
   # favilib 1.0.5 (via astro-favicons) pins sharp ^0.33.5, which is vulnerable
   # below 0.35.4. It only uses resize and metadata, which work the same in 0.35.
-  "favilib>sharp": ^0.35.5
+  "favilib>sharp": ^0.35.6
   # Netlify's local Image CDN uses the same patched image processor.
-  "ipx>sharp": ^0.35.5
+  "ipx>sharp": ^0.35.6
   # astro check's language services format with Prettier, which astro check
   # never does; Oxfmt formats this project.
   "yaml-language-server>prettier": "-"
