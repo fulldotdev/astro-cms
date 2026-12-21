@@ -13,7 +13,7 @@
   },
   "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=24.11.0 <25"
+    "node": ">=24.11.0 <27"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -22,7 +22,7 @@
     "@fulldotdev/check": "0.4.0",
     "@netlify/vite-plugin": "3.2.0",
     "@shadcn/lint": "^0.2.5",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "@typescript-eslint/parser": "^8.76.0",
     "astro-favicons": "^3.1.8",
     "eslint": "^10.17.0",
